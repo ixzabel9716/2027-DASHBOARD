@@ -207,6 +207,7 @@
       globalCardFontColor: '',
       globalBg: '#F5F1EB',
       globalBgImage: '',
+      showEditTools: true,
       trackerMonth: 'January 2027',
       trackerActivities: DEFAULT_TRACKER_ACTIVITIES,
       trackerChecks: {},
@@ -295,6 +296,7 @@
         return {
           ...DEFAULT_DATA,
           ...parsed,
+          showEditTools: typeof parsed.showEditTools === 'boolean' ? parsed.showEditTools : true,
           chambers: Array.isArray(parsed.chambers) && parsed.chambers.length ? parsed.chambers : DEFAULT_CHAMBERS,
           trackerActivities: Array.isArray(parsed.trackerActivities) && parsed.trackerActivities.length ? parsed.trackerActivities : DEFAULT_TRACKER_ACTIVITIES,
           trackerChecks: parsed.trackerChecks || {},
@@ -348,7 +350,7 @@
     }
 
     /* ---------------- UNIVERSAL PHOTO GALLERY (WORKS ON ANY TAB) ---------------- */
-    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos', cardFontColor }) {
+    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos', cardFontColor, showEditTools }) {
       const fileRef = useRef(null);
       const [uploading, setUploading] = useState(false);
 
@@ -369,21 +371,25 @@
         }
       };
 
+      if (!showEditTools && photos.length === 0) return null;
+
       return (
         <GrimoireBox
           title={title}
           fontColor={cardFontColor}
           rightSlot={
-            <div>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="px-3 py-1 rounded-full bg-[#C9A96E] text-[#1B1524] font-sans font-semibold text-[11px] active:scale-95 transition"
-              >
-                {uploading ? 'Adding…' : '📷 Add Picture'}
-              </button>
-              <input ref={fileRef} type="file" accept="image/*" multiple onChange={handlePick} className="hidden" />
-            </div>
+            showEditTools ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="px-3 py-1 rounded-full bg-[#C9A96E] text-[#1B1524] font-sans font-semibold text-[11px] active:scale-95 transition"
+                >
+                  {uploading ? 'Adding…' : '📷 Add Picture'}
+                </button>
+                <input ref={fileRef} type="file" accept="image/*" multiple onChange={handlePick} className="hidden" />
+              </div>
+            ) : null
           }
         >
           {photos.length === 0 ? (
@@ -395,22 +401,27 @@
               {photos.map((ph) => (
                 <div key={ph.id} className="relative group bg-[#120E18] border border-[#524364] rounded-md overflow-hidden">
                   <img src={ph.src} alt={ph.caption || ''} className="w-full h-36 object-cover block" />
-                  <button
-                    type="button"
-                    onClick={() => onDelete(tabId, ph.id)}
-                    title="Delete picture"
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#7A2032] text-white text-[11px] flex items-center justify-center border border-[#C9A96E]/70 shadow"
-                  >
-                    ✕
-                  </button>
-                  <input
-                    type="text"
-                    value={ph.caption || ''}
-                    onChange={(e) => onUpdate(tabId, ph.id, { caption: e.target.value })}
-                    placeholder="Add caption…"
-                    className="w-full bg-[#120E18] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
-                    style={{ color: cardFontColor }}
-                  />
+                  {showEditTools && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(tabId, ph.id)}
+                      title="Delete picture"
+                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#7A2032] text-white text-[11px] flex items-center justify-center border border-[#C9A96E]/70 shadow"
+                    >
+                      ✕
+                    </button>
+                  )}
+                  {(showEditTools || ph.caption) && (
+                    <input
+                      type="text"
+                      value={ph.caption || ''}
+                      readOnly={!showEditTools}
+                      onChange={(e) => onUpdate(tabId, ph.id, { caption: e.target.value })}
+                      placeholder={showEditTools ? 'Add caption…' : ''}
+                      className="w-full bg-[#120E18] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
+                      style={{ color: cardFontColor }}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -420,7 +431,7 @@
     }
 
     /* ---------------- DESIGN STUDIO WITH PHOTO UPLOADS ---------------- */
-    function DesignStudio({ items, setItems, bg, setBg, pageFontColor }) {
+    function DesignStudio({ items, setItems, bg, setBg, pageFontColor, showEditTools }) {
       const [selectedId, setSelectedId] = useState(null);
       const [dragging, setDragging] = useState(null);
       const [activeDrawer, setActiveDrawer] = useState('stickers');
@@ -468,13 +479,14 @@
       };
 
       const onPointerDownItem = (e, item) => {
+        if (!showEditTools) return;
         e.stopPropagation();
         setSelectedId(item.id);
         const pt = e.touches ? e.touches[0] : e;
         setDragging({ id: item.id, startX: pt.clientX, startY: pt.clientY, origX: item.x, origY: item.y });
       };
       const onPointerMove = (e) => {
-        if (!dragging) return;
+        if (!dragging || !showEditTools) return;
         const pt = e.touches ? e.touches[0] : e;
         updateItem(dragging.id, { x: Math.max(0, dragging.origX + pt.clientX - dragging.startX), y: Math.max(0, dragging.origY + pt.clientY - dragging.startY) });
       };
@@ -493,132 +505,136 @@
 
       return (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="italic text-2xl" style={{ color: pageFontColor }}>Freeform Design Studio</h2>
-            <div className="flex items-center gap-1.5 flex-wrap font-sans">
-              <button type="button" onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-full text-xs border bg-[#C9A96E] text-[#1B1524] font-semibold border-[#C9A96E] shadow-sm active:scale-95 transition">
-                {uploading ? 'Adding…' : '📷 Add Picture'}
-              </button>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-              {[
-                { id: 'stickers', label: '✨ Stickers' },
-                { id: 'text', label: 'Aa Text Box' },
-                { id: 'shapes', label: '◇ Shapes' },
-                { id: 'bg', label: '🎨 Canvas' },
-              ].map((t) => (
-                <button key={t.id} type="button" onClick={() => setActiveDrawer(t.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs border ${activeDrawer === t.id ? 'bg-[#7A2032] text-white border-[#C9A96E]' : 'bg-[#FBF9F6] text-[#231F1D] border-[#D8CFC2]'}`}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-[#1B1524] border border-[#C9A96E] rounded-md p-2.5 text-[#EDE6F2] font-sans">
-            {activeDrawer === 'stickers' && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {STICKER_PACK.map((s) => (
-                  <button key={s.id} type="button" onClick={() => addSticker(s.char)} title={s.label}
-                    className="shrink-0 w-10 h-10 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-2xl flex items-center justify-center">
-                    {s.char}
+          {showEditTools && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="italic text-2xl" style={{ color: pageFontColor }}>Freeform Design Studio</h2>
+                <div className="flex items-center gap-1.5 flex-wrap font-sans">
+                  <button type="button" onClick={() => fileInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-full text-xs border bg-[#C9A96E] text-[#1B1524] font-semibold border-[#C9A96E] shadow-sm active:scale-95 transition">
+                    {uploading ? 'Adding…' : '📷 Add Picture'}
                   </button>
-                ))}
-              </div>
-            )}
-            {activeDrawer === 'text' && (
-              <div className="flex flex-wrap gap-2">
-                {FONT_OPTIONS.map((f) => (
-                  <button key={f.id} type="button" onClick={() => addTextBox(f.id)}
-                    className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs" style={{ fontFamily: f.css }}>
-                    + {f.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {activeDrawer === 'shapes' && (
-              <div className="flex flex-wrap gap-2">
-                {SHAPE_PRESETS.map((sh) => (
-                  <button key={sh.id} type="button" onClick={() => addShape(sh.id)}
-                    className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs">
-                    + {sh.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {activeDrawer === 'bg' && (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span>Board Color:</span>
-                {STUDIO_COLORS.map((c) => (
-                  <button key={c} type="button" onClick={() => setBg(c)}
-                    className={`w-6 h-6 rounded-full border ${bg === c ? 'border-[#C9A96E] scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
-                ))}
-                <label className="flex items-center gap-1 ml-2">
-                  Custom <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-6 h-6 rounded cursor-pointer border-0" />
-                </label>
-              </div>
-            )}
-          </div>
-
-          {selectedItem && (
-            <div className="bg-[#EAE4DA] border border-[#C9A96E] rounded-md p-2.5 text-xs font-sans space-y-2 text-[#231F1D]">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold uppercase text-[10px]">Editing: {selectedItem.kind}</span>
-                <div className="flex gap-1.5">
-                  <button type="button" onClick={() => bringForward(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#C9A96E]">Front</button>
-                  <button type="button" onClick={() => deleteItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#7A2032] text-white">Delete</button>
-                  <button type="button" onClick={() => setSelectedId(null)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2]">Done</button>
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                  {[
+                    { id: 'stickers', label: '✨ Stickers' },
+                    { id: 'text', label: 'Aa Text Box' },
+                    { id: 'shapes', label: '◇ Shapes' },
+                    { id: 'bg', label: '🎨 Canvas' },
+                  ].map((t) => (
+                    <button key={t.id} type="button" onClick={() => setActiveDrawer(t.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs border ${activeDrawer === t.id ? 'bg-[#7A2032] text-white border-[#C9A96E]' : 'bg-[#FBF9F6] text-[#231F1D] border-[#D8CFC2]'}`}>
+                      {t.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-1">Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updateItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                {selectedItem.kind === 'sticker' && (
-                  <label className="flex items-center gap-1">Size <input type="range" min="24" max="120" value={selectedItem.size || 52} onChange={(e) => updateItem(selectedItem.id, { size: Number(e.target.value) })} className="w-20 accent-[#7A2032]" /></label>
+
+              <div className="bg-[#1B1524] border border-[#C9A96E] rounded-md p-2.5 text-[#EDE6F2] font-sans">
+                {activeDrawer === 'stickers' && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {STICKER_PACK.map((s) => (
+                      <button key={s.id} type="button" onClick={() => addSticker(s.char)} title={s.label}
+                        className="shrink-0 w-10 h-10 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-2xl flex items-center justify-center">
+                        {s.char}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {selectedItem.kind === 'image' && (
-                  <>
-                    <label className="flex items-center gap-1">Size <input type="range" min="60" max="420" value={selectedItem.w || 180} onChange={(e) => {
-                      const ratio = (selectedItem.h || 180) / (selectedItem.w || 180);
-                      const nw = Number(e.target.value);
-                      updateItem(selectedItem.id, { w: nw, h: Math.round(nw * ratio) });
-                    }} className="w-20 accent-[#7A2032]" /></label>
-                    <label className="flex items-center gap-1">Corners <input type="range" min="0" max="999" value={selectedItem.radius || 0} onChange={(e) => updateItem(selectedItem.id, { radius: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                    <label className="flex items-center gap-1">Frame <input type="color" value={selectedItem.borderColor || '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
-                  </>
+                {activeDrawer === 'text' && (
+                  <div className="flex flex-wrap gap-2">
+                    {FONT_OPTIONS.map((f) => (
+                      <button key={f.id} type="button" onClick={() => addTextBox(f.id)}
+                        className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs" style={{ fontFamily: f.css }}>
+                        + {f.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {selectedItem.kind === 'text' && (
-                  <>
-                    <select value={selectedItem.font} onChange={(e) => updateItem(selectedItem.id, { font: e.target.value })} className="bg-[#FBF9F6] border border-[#C9A96E] rounded px-1.5 py-0.5">
-                      {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
-                    </select>
-                    <label className="flex items-center gap-1">Size <input type="range" min="12" max="48" value={selectedItem.fontSize || 20} onChange={(e) => updateItem(selectedItem.id, { fontSize: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                    <label className="flex items-center gap-1">Text <input type="color" value={selectedItem.color || '#231F1D'} onChange={(e) => updateItem(selectedItem.id, { color: e.target.value })} className="w-5 h-5" /></label>
-                    <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg && selectedItem.bg.startsWith('#') ? selectedItem.bg : '#FBF9F6'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
-                    <button type="button" onClick={() => updateItem(selectedItem.id, { bg: 'transparent' })} className="px-1.5 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2] text-[10px]">No Fill</button>
-                  </>
+                {activeDrawer === 'shapes' && (
+                  <div className="flex flex-wrap gap-2">
+                    {SHAPE_PRESETS.map((sh) => (
+                      <button key={sh.id} type="button" onClick={() => addShape(sh.id)}
+                        className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs">
+                        + {sh.label}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {(selectedItem.kind === 'shape' || selectedItem.kind === 'text') && (
-                  <>
-                    <label className="flex items-center gap-1">W <input type="range" min="60" max="360" value={selectedItem.w || 160} onChange={(e) => updateItem(selectedItem.id, { w: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
-                    <label className="flex items-center gap-1">H <input type="range" min="40" max="320" value={selectedItem.h || 120} onChange={(e) => updateItem(selectedItem.id, { h: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
-                    <label className="flex items-center gap-1">Border <input type="color" value={selectedItem.borderColor && selectedItem.borderColor.startsWith('#') ? selectedItem.borderColor : '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
-                  </>
-                )}
-                {selectedItem.kind === 'shape' && (
-                  <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg || '#1B1524'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
+                {activeDrawer === 'bg' && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span>Board Color:</span>
+                    {STUDIO_COLORS.map((c) => (
+                      <button key={c} type="button" onClick={() => setBg(c)}
+                        className={`w-6 h-6 rounded-full border ${bg === c ? 'border-[#C9A96E] scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
+                    ))}
+                    <label className="flex items-center gap-1 ml-2">
+                      Custom <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-6 h-6 rounded cursor-pointer border-0" />
+                    </label>
+                  </div>
                 )}
               </div>
-            </div>
+
+              {selectedItem && (
+                <div className="bg-[#EAE4DA] border border-[#C9A96E] rounded-md p-2.5 text-xs font-sans space-y-2 text-[#231F1D]">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold uppercase text-[10px]">Editing: {selectedItem.kind}</span>
+                    <div className="flex gap-1.5">
+                      <button type="button" onClick={() => bringForward(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#C9A96E]">Front</button>
+                      <button type="button" onClick={() => deleteItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#7A2032] text-white">Delete</button>
+                      <button type="button" onClick={() => setSelectedId(null)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2]">Done</button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-1">Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updateItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
+                    {selectedItem.kind === 'sticker' && (
+                      <label className="flex items-center gap-1">Size <input type="range" min="24" max="120" value={selectedItem.size || 52} onChange={(e) => updateItem(selectedItem.id, { size: Number(e.target.value) })} className="w-20 accent-[#7A2032]" /></label>
+                    )}
+                    {selectedItem.kind === 'image' && (
+                      <>
+                        <label className="flex items-center gap-1">Size <input type="range" min="60" max="420" value={selectedItem.w || 180} onChange={(e) => {
+                          const ratio = (selectedItem.h || 180) / (selectedItem.w || 180);
+                          const nw = Number(e.target.value);
+                          updateItem(selectedItem.id, { w: nw, h: Math.round(nw * ratio) });
+                        }} className="w-20 accent-[#7A2032]" /></label>
+                        <label className="flex items-center gap-1">Corners <input type="range" min="0" max="999" value={selectedItem.radius || 0} onChange={(e) => updateItem(selectedItem.id, { radius: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
+                        <label className="flex items-center gap-1">Frame <input type="color" value={selectedItem.borderColor || '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
+                      </>
+                    )}
+                    {selectedItem.kind === 'text' && (
+                      <>
+                        <select value={selectedItem.font} onChange={(e) => updateItem(selectedItem.id, { font: e.target.value })} className="bg-[#FBF9F6] border border-[#C9A96E] rounded px-1.5 py-0.5">
+                          {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                        </select>
+                        <label className="flex items-center gap-1">Size <input type="range" min="12" max="48" value={selectedItem.fontSize || 20} onChange={(e) => updateItem(selectedItem.id, { fontSize: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
+                        <label className="flex items-center gap-1">Text <input type="color" value={selectedItem.color || '#231F1D'} onChange={(e) => updateItem(selectedItem.id, { color: e.target.value })} className="w-5 h-5" /></label>
+                        <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg && selectedItem.bg.startsWith('#') ? selectedItem.bg : '#FBF9F6'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
+                        <button type="button" onClick={() => updateItem(selectedItem.id, { bg: 'transparent' })} className="px-1.5 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2] text-[10px]">No Fill</button>
+                      </>
+                    )}
+                    {(selectedItem.kind === 'shape' || selectedItem.kind === 'text') && (
+                      <>
+                        <label className="flex items-center gap-1">W <input type="range" min="60" max="360" value={selectedItem.w || 160} onChange={(e) => updateItem(selectedItem.id, { w: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
+                        <label className="flex items-center gap-1">H <input type="range" min="40" max="320" value={selectedItem.h || 120} onChange={(e) => updateItem(selectedItem.id, { h: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
+                        <label className="flex items-center gap-1">Border <input type="color" value={selectedItem.borderColor && selectedItem.borderColor.startsWith('#') ? selectedItem.borderColor : '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
+                      </>
+                    )}
+                    {selectedItem.kind === 'shape' && (
+                      <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg || '#1B1524'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           <div onClick={() => setSelectedId(null)} onMouseMove={onPointerMove} onMouseUp={onPointerUp} onMouseLeave={onPointerUp} onTouchMove={onPointerMove} onTouchEnd={onPointerUp}
             className="relative w-full h-[520px] rounded-lg border-2 border-[#C9A96E] overflow-hidden shadow-inner studio-canvas-bg touch-none select-none"
             style={{ backgroundColor: bg }}>
             {items.map((it) => {
-              const isSelected = selectedId === it.id;
+              const isSelected = showEditTools && selectedId === it.id;
               return (
-                <div key={it.id} onMouseDown={(e) => onPointerDownItem(e, it)} onTouchStart={(e) => onPointerDownItem(e, it)} onClick={(e) => { e.stopPropagation(); setSelectedId(it.id); }}
-                  style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: 'grab', outline: isSelected ? '2px dashed #C9A96E' : 'none', outlineOffset: '4px' }}>
+                <div key={it.id} onMouseDown={(e) => onPointerDownItem(e, it)} onTouchStart={(e) => onPointerDownItem(e, it)} onClick={(e) => { if (!showEditTools) return; e.stopPropagation(); setSelectedId(it.id); }}
+                  style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: showEditTools ? 'grab' : 'default', outline: isSelected ? '2px dashed #C9A96E' : 'none', outlineOffset: '4px' }}>
                   {it.kind === 'sticker' && <span style={{ fontSize: it.size || 52, lineHeight: 1, display: 'block' }}>{it.char}</span>}
                   {it.kind === 'shape' && <div style={renderShapeStyle(it)} />}
                   {it.kind === 'image' && (
@@ -638,7 +654,7 @@
                     />
                   )}
                   {it.kind === 'text' && (
-                    <textarea value={it.text} onChange={(e) => updateItem(it.id, { text: e.target.value })}
+                    <textarea value={it.text} readOnly={!showEditTools} onChange={(e) => updateItem(it.id, { text: e.target.value })}
                       onMouseDown={(e) => { if (isSelected) e.stopPropagation(); }} onTouchStart={(e) => { if (isSelected) e.stopPropagation(); }}
                       style={{ width: it.w || 200, height: it.h || 80, fontFamily: getFontCss(it.font), fontSize: it.fontSize || 20, color: it.color || '#231F1D', backgroundColor: it.bg || 'transparent', border: it.borderColor && it.borderColor !== 'transparent' ? `1px solid ${it.borderColor}` : 'none', borderRadius: '6px', padding: '8px', resize: 'none', outline: 'none' }} />
                   )}
@@ -651,7 +667,7 @@
     }
 
     /* ---------------- DAILY TRACKER ---------------- */
-    function DailyTrackerView({ data, setData, photoHandlers, cardFontColor }) {
+    function DailyTrackerView({ data, setData, photoHandlers, cardFontColor, showEditTools }) {
       const [newActName, setNewActName] = useState('');
       const [newActIcon, setNewActIcon] = useState('✦');
       const month = data.trackerMonth || 'January 2027';
@@ -710,7 +726,9 @@
                         <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 font-medium">
                           <div className="flex items-center justify-between gap-2">
                             <span className="truncate"><span className="mr-1.5">{act.icon}</span>{act.name}</span>
-                            <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                            {showEditTools && (
+                              <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                            )}
                           </div>
                         </td>
                         {days.map((d) => {
@@ -733,17 +751,21 @@
                 </tbody>
               </table>
             </div>
-            <form onSubmit={addActivity} className="flex flex-wrap items-center gap-2 p-3 bg-[#1B1524] border-t border-[#3E324D]">
-              <input type="text" value={newActIcon} onChange={(e) => setNewActIcon(e.target.value)} className="w-10 text-center bg-[#120E18] border border-[#524364] rounded px-1 py-1 text-xs" style={{ color: cardFontColor }} />
-              <input type="text" value={newActName} onChange={(e) => setNewActName(e.target.value)} placeholder="Add new activity row…" className="flex-1 min-w-[150px] bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 text-xs" style={{ color: cardFontColor }} />
-              <button type="submit" className="px-3 py-1 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">+ Add Activity</button>
-            </form>
+            {showEditTools && (
+              <form onSubmit={addActivity} className="flex flex-wrap items-center gap-2 p-3 bg-[#1B1524] border-t border-[#3E324D]">
+                <input type="text" value={newActIcon} onChange={(e) => setNewActIcon(e.target.value)} className="w-10 text-center bg-[#120E18] border border-[#524364] rounded px-1 py-1 text-xs" style={{ color: cardFontColor }} />
+                <input type="text" value={newActName} onChange={(e) => setNewActName(e.target.value)} placeholder="Add new activity row…" className="flex-1 min-w-[150px] bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 text-xs" style={{ color: cardFontColor }} />
+                <button type="submit" className="px-3 py-1 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">+ Add Activity</button>
+              </form>
+            )}
           </div>
 
           <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
             <div className="flex items-center justify-between px-4 py-2.5 bg-[#3D1C26] border-b border-[#524364]">
               <h3 className="font-serif-editorial text-base" style={{ color: cardFontColor }}>⚡ Daily Activity & Energy Log</h3>
-              <button type="button" onClick={addLogRow} className="px-2.5 py-1 rounded bg-[#1B1524] border border-[#C9A96E]/70 text-[11px]" style={{ color: cardFontColor }}>+ Add Row</button>
+              {showEditTools && (
+                <button type="button" onClick={addLogRow} className="px-2.5 py-1 rounded bg-[#1B1524] border border-[#C9A96E]/70 text-[11px]" style={{ color: cardFontColor }}>+ Add Row</button>
+              )}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-xs">
@@ -753,7 +775,7 @@
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Top Win / Activity Completed</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-center w-32">Energy (1–5)</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Notes</th>
-                    <th className="border border-[#3E324D] w-9"></th>
+                    {showEditTools && <th className="border border-[#3E324D] w-9"></th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -770,7 +792,9 @@
                         </select>
                       </td>
                       <td className="border border-[#3E324D] p-1"><input type="text" value={row.notes} onChange={(e) => updateLogRow(row.id, { notes: e.target.value })} placeholder="Notes…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
-                      <td className="border border-[#3E324D] text-center"><button type="button" onClick={() => deleteLogRow(row.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button></td>
+                      {showEditTools && (
+                        <td className="border border-[#3E324D] text-center"><button type="button" onClick={() => deleteLogRow(row.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button></td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -783,6 +807,7 @@
             title="Tracker Photos & Progress Pics"
             photos={data.tabPhotos?.['daily-tracker'] || []}
             cardFontColor={cardFontColor}
+            showEditTools={showEditTools}
             {...photoHandlers}
           />
         </div>
@@ -790,7 +815,7 @@
     }
 
     /* ---------------- HOME VIEW ---------------- */
-    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers }) {
+    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers, showEditTools }) {
       const [newTodo, setNewTodo] = useState('');
       const today = new Date();
       const weekday = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
@@ -830,10 +855,12 @@
                   </li>
                 ))}
               </ul>
-              <form onSubmit={addTodo} className="flex gap-2 font-sans">
-                <input type="text" value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add a to-do…" className="flex-1 bg-[#120E18] border border-[#524364] rounded px-3 py-1.5 text-xs" style={{ color: cardFontColor }} />
-                <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
-              </form>
+              {showEditTools && (
+                <form onSubmit={addTodo} className="flex gap-2 font-sans">
+                  <input type="text" value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add a to-do…" className="flex-1 bg-[#120E18] border border-[#524364] rounded px-3 py-1.5 text-xs" style={{ color: cardFontColor }} />
+                  <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
+                </form>
+              )}
             </GrimoireBox>
 
             <GrimoireBox title="Daily Rituals" fontColor={cardFontColor}>
@@ -855,6 +882,7 @@
             title="Vision Board & Home Photos"
             photos={data.tabPhotos?.['home'] || []}
             cardFontColor={cardFontColor}
+            showEditTools={showEditTools}
             {...photoHandlers}
           />
 
@@ -884,7 +912,7 @@
     }
 
     /* ---------------- GENERIC EDITABLE TAB / CHAMBER PAGE ---------------- */
-    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers }) {
+    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, showEditTools }) {
       const [newItemText, setNewItemText] = useState('');
       const note = data.tabNotes[tab.id] || '';
       const list = data.tabChecklists[tab.id] || [];
@@ -924,14 +952,18 @@
                       <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
                       <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
                     </div>
-                    <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                    {showEditTools && (
+                      <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                    )}
                   </li>
                 ))}
               </ul>
-              <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
-                <input type="text" value={newItemText} onChange={(e) => setNewItemText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs" style={{ color: cardFontColor }} />
-                <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
-              </form>
+              {showEditTools && (
+                <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
+                  <input type="text" value={newItemText} onChange={(e) => setNewItemText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs" style={{ color: cardFontColor }} />
+                  <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
+                </form>
+              )}
             </GrimoireBox>
 
             <GrimoireBox title="Notes & Details" fontColor={cardFontColor}>
@@ -947,6 +979,7 @@
             title={`${tab.label} Photos`}
             photos={data.tabPhotos?.[tab.id] || []}
             cardFontColor={cardFontColor}
+            showEditTools={showEditTools}
             {...photoHandlers}
           />
         </div>
@@ -964,6 +997,7 @@
 
       const globalBg = data.globalBg || '#F5F1EB';
       const globalBgImage = data.globalBgImage || '';
+      const showEditTools = typeof data.showEditTools === 'boolean' ? data.showEditTools : true;
       const darkPage = isDarkColor(globalBg) || !!globalBgImage;
       const pageFontColor = data.globalFontColor || (darkPage ? '#FAF6FC' : '#231F1D');
       const cardFontColor = data.globalCardFontColor || '#EDE6F2';
@@ -1019,7 +1053,7 @@
             backgroundAttachment: 'fixed',
           }}
         >
-          {/* All 23 Tabs + Design Studio + Global Font, Font Color, Background & Wallpaper Picker */}
+          {/* All 23 Tabs + Design Studio + Toggleable Editing Toolbar */}
           <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
@@ -1038,15 +1072,38 @@
                   })}
                 </div>
               ))}
+
+              {/* Always-visible slim bar with the Hide / Show Editing button */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 px-1 text-[11px] text-[#C8B6E2]">
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <span className="text-[#C9A96E] font-serif-editorial italic">My 2027 Life Board</span>
+                  <button
+                    type="button"
+                    onClick={() => setData((d) => ({ ...d, showEditTools: !showEditTools }))}
+                    className={`px-2.5 py-0.5 rounded-full border text-[10px] font-medium transition ${
+                      showEditTools
+                        ? 'bg-[#7A2032] border-[#C9A96E] text-white'
+                        : 'bg-[#1B1524] border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#2A2036]'
+                    }`}
+                  >
+                    {showEditTools ? '👁 Hide Editing Items' : '✎ Show Editing Items'}
+                  </button>
+                </div>
+                {showEditTools && (
+                  <button type="button" onClick={exportBackup} className="px-2.5 py-0.5 rounded border border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#7A2032] hover:text-white text-[10px]">
+                    Export JSON Backup
+                  </button>
+                )}
+              </div>
+
+              {/* Collapsible Editing Toolbar */}
+              {showEditTools && (
+                <div className="flex flex-wrap items-center gap-2.5 pt-1.5 px-1 text-[11px] text-[#C8B6E2] border-t border-[#3E324D]/60">
                   <select value={data.globalFont} onChange={(e) => setData((p) => ({ ...p, globalFont: e.target.value }))}
                     className="bg-[#120E18] border border-[#524364] rounded px-2 py-0.5 text-[10px] text-[#EDE6F2]">
                     {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                   </select>
 
-                  {/* Font Color Picker */}
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-[#A99BB8]">Text:</span>
                     {FONT_COLOR_PRESETS.map((p) => (
@@ -1078,7 +1135,6 @@
                     )}
                   </div>
 
-                  {/* Background Color & Wallpaper Picker */}
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-[#A99BB8]">BG:</span>
                     {BG_PRESETS.map((p) => (
@@ -1117,16 +1173,13 @@
                     <input ref={bgImgInputRef} type="file" accept="image/*" onChange={handleBgImagePick} className="hidden" />
                   </div>
                 </div>
-                <button type="button" onClick={exportBackup} className="px-2.5 py-0.5 rounded border border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#7A2032] hover:text-white text-[10px]">
-                  Export JSON Backup
-                </button>
-              </div>
+              )}
             </div>
           </header>
 
           <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
-            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} />}
-            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} cardFontColor={cardFontColor} />}
+            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} showEditTools={showEditTools} />}
+            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
             {activeTab === 'studio' && (
               <DesignStudio
                 items={data.studioItems || []}
@@ -1134,10 +1187,11 @@
                 bg={data.studioBg || '#F5F1EB'}
                 setBg={(c) => setData((p) => ({ ...p, studioBg: c }))}
                 pageFontColor={pageFontColor}
+                showEditTools={showEditTools}
               />
             )}
             {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && (
-              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} />
+              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} showEditTools={showEditTools} />
             )}
           </main>
         </div>
