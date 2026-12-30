@@ -139,7 +139,6 @@
       { id: 'a8', name: 'Screen-Free Wind Down', icon: '🌙' },
     ];
 
-    // All 23 Tabs + Design Studio (24 total, 3 neat rows of 8)
     const ALL_TABS = [
       { id: 'home', label: 'Home', icon: '✨', row: 1, tint: 'amethyst', desc: 'Daily overview, to-dos, rituals, and Chambers.' },
       { id: 'calendar', label: 'Calendar', icon: '📅', row: 1, tint: 'sapphire', desc: '2027 months, moon phases, and key dates.' },
@@ -193,6 +192,7 @@
     const DEFAULT_DATA = {
       globalFont: 'playfair',
       globalBg: '#F5F1EB',
+      globalBgImage: '',
       trackerMonth: 'January 2027',
       trackerActivities: DEFAULT_TRACKER_ACTIVITIES,
       trackerChecks: {},
@@ -214,6 +214,7 @@
       chambers: DEFAULT_CHAMBERS,
       tabNotes: {},
       tabChecklists: {},
+      tabPhotos: {},
       studioItems: DEFAULT_STUDIO_ITEMS,
       studioBg: '#F5F1EB',
     };
@@ -287,6 +288,7 @@
           rituals: Array.isArray(parsed.rituals) && parsed.rituals.length ? parsed.rituals : DEFAULT_DATA.rituals,
           tabNotes: parsed.tabNotes || {},
           tabChecklists: parsed.tabChecklists || {},
+          tabPhotos: parsed.tabPhotos || {},
           studioItems: Array.isArray(parsed.studioItems) ? parsed.studioItems : DEFAULT_STUDIO_ITEMS,
         };
       } catch (e) { return DEFAULT_DATA; }
@@ -311,7 +313,7 @@
         <div
           className={`relative rounded-md p-5 text-[#EDE6F2] shadow-lg ${className}`}
           style={{
-            background: 'linear-gradient(160deg, #1B1524 0%, #14101C 100%)',
+            background: 'linear-gradient(160deg, rgba(27,21,36,0.95) 0%, rgba(20,16,28,0.95) 100%)',
             border: '1px solid #C9A96E',
             boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
           }}
@@ -327,6 +329,76 @@
           )}
           {children}
         </div>
+      );
+    }
+
+    /* ---------------- UNIVERSAL PHOTO GALLERY (WORKS ON ANY TAB) ---------------- */
+    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos' }) {
+      const fileRef = useRef(null);
+      const [uploading, setUploading] = useState(false);
+
+      const handlePick = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        setUploading(true);
+        try {
+          for (const file of files) {
+            const { src } = await compressImageFile(file, 900, 0.78);
+            onAdd(tabId, { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), src, caption: '' });
+          }
+        } catch (err) {
+          alert('Could not add that picture. Please try a different photo.');
+        } finally {
+          setUploading(false);
+          e.target.value = '';
+        }
+      };
+
+      return (
+        <GrimoireBox
+          title={title}
+          rightSlot={
+            <div>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="px-3 py-1 rounded-full bg-[#C9A96E] text-[#1B1524] font-sans font-semibold text-[11px] active:scale-95 transition"
+              >
+                {uploading ? 'Adding…' : '📷 Add Picture'}
+              </button>
+              <input ref={fileRef} type="file" accept="image/*" multiple onChange={handlePick} className="hidden" />
+            </div>
+          }
+        >
+          {photos.length === 0 ? (
+            <p className="text-xs font-sans text-[#A99BB8] italic">
+              No pictures added here yet. Tap <strong>📷 Add Picture</strong> to upload photos from your iPhone.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 font-sans">
+              {photos.map((ph) => (
+                <div key={ph.id} className="relative group bg-[#120E18] border border-[#524364] rounded-md overflow-hidden">
+                  <img src={ph.src} alt={ph.caption || ''} className="w-full h-36 object-cover block" />
+                  <button
+                    type="button"
+                    onClick={() => onDelete(tabId, ph.id)}
+                    title="Delete picture"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#7A2032] text-white text-[11px] flex items-center justify-center border border-[#C9A96E]/70 shadow"
+                  >
+                    ✕
+                  </button>
+                  <input
+                    type="text"
+                    value={ph.caption || ''}
+                    onChange={(e) => onUpdate(tabId, ph.id, { caption: e.target.value })}
+                    placeholder="Add caption…"
+                    className="w-full bg-[#120E18] text-[#EDE6F2] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </GrimoireBox>
       );
     }
 
@@ -562,7 +634,7 @@
     }
 
     /* ---------------- DAILY TRACKER ---------------- */
-    function DailyTrackerView({ data, setData }) {
+    function DailyTrackerView({ data, setData, photoHandlers }) {
       const [newActName, setNewActName] = useState('');
       const [newActIcon, setNewActIcon] = useState('✦');
       const month = data.trackerMonth || 'January 2027';
@@ -688,12 +760,19 @@
               </table>
             </div>
           </div>
+
+          <PhotoGallery
+            tabId="daily-tracker"
+            title="Tracker Photos & Progress Pics"
+            photos={data.tabPhotos?.['daily-tracker'] || []}
+            {...photoHandlers}
+          />
         </div>
       );
     }
 
     /* ---------------- HOME VIEW ---------------- */
-    function HomeView({ data, setData, openTab, darkPage }) {
+    function HomeView({ data, setData, openTab, darkPage, photoHandlers }) {
       const [newTodo, setNewTodo] = useState('');
       const today = new Date();
       const weekday = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
@@ -752,6 +831,13 @@
             </GrimoireBox>
           </div>
 
+          <PhotoGallery
+            tabId="home"
+            title="Vision Board & Home Photos"
+            photos={data.tabPhotos?.['home'] || []}
+            {...photoHandlers}
+          />
+
           <section>
             <h3 className={`italic text-2xl mb-4 ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}>The Chambers (Tap any arch to open)</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -778,7 +864,7 @@
     }
 
     /* ---------------- GENERIC EDITABLE TAB / CHAMBER PAGE ---------------- */
-    function SectionPage({ tab, data, setData, goHome, darkPage }) {
+    function SectionPage({ tab, data, setData, goHome, darkPage, photoHandlers }) {
       const [newItemText, setNewItemText] = useState('');
       const note = data.tabNotes[tab.id] || '';
       const list = data.tabChecklists[tab.id] || [];
@@ -834,6 +920,13 @@
                 className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs text-[#EDE6F2] focus:outline-none focus:border-[#C9A96E]" />
             </GrimoireBox>
           </div>
+
+          <PhotoGallery
+            tabId={tab.id}
+            title={`${tab.label} Photos`}
+            photos={data.tabPhotos?.[tab.id] || []}
+            {...photoHandlers}
+          />
         </div>
       );
     }
@@ -841,15 +934,45 @@
     function App() {
       const [data, setData] = useState(loadData);
       const [activeTab, setActiveTab] = useState('home');
+      const bgImgInputRef = useRef(null);
 
       useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }, [data]);
 
       const globalBg = data.globalBg || '#F5F1EB';
-      const darkPage = isDarkColor(globalBg);
+      const globalBgImage = data.globalBgImage || '';
+      const darkPage = isDarkColor(globalBg) || !!globalBgImage;
       const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
       const currentTabObj = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+
+      const photoHandlers = {
+        onAdd: (tabId, photo) => setData((p) => ({
+          ...p,
+          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: [photo, ...(p.tabPhotos?.[tabId] || [])] },
+        })),
+        onUpdate: (tabId, photoId, patch) => setData((p) => ({
+          ...p,
+          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: (p.tabPhotos?.[tabId] || []).map((ph) => (ph.id === photoId ? { ...ph, ...patch } : ph)) },
+        })),
+        onDelete: (tabId, photoId) => setData((p) => ({
+          ...p,
+          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: (p.tabPhotos?.[tabId] || []).filter((ph) => ph.id !== photoId) },
+        })),
+      };
+
+      const handleBgImagePick = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const { src } = await compressImageFile(file, 1400, 0.72);
+          setData((p) => ({ ...p, globalBgImage: src }));
+        } catch (err) {
+          alert('Could not set wallpaper photo.');
+        } finally {
+          e.target.value = '';
+        }
+      };
 
       const exportBackup = () => {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -862,10 +985,17 @@
       return (
         <div
           className={`min-h-screen flex flex-col transition-colors duration-200 ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}
-          style={{ fontFamily: activeFontCss, backgroundColor: globalBg }}
+          style={{
+            fontFamily: activeFontCss,
+            backgroundColor: globalBg,
+            backgroundImage: globalBgImage ? `linear-gradient(rgba(20,16,28,0.45), rgba(20,16,28,0.45)), url(${globalBgImage})` : 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundAttachment: 'fixed',
+          }}
         >
-          {/* All 23 Tabs + Design Studio (3 neat rows) + Global Color & Font Picker */}
-          <header className="bg-[#16111D] border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
+          {/* All 23 Tabs + Design Studio + Global Color, Wallpaper & Font Picker */}
+          <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
                 <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-8 gap-1">
@@ -897,8 +1027,8 @@
                         key={p.hex}
                         type="button"
                         title={p.label}
-                        onClick={() => setData((d) => ({ ...d, globalBg: p.hex }))}
-                        className={`w-4 h-4 rounded-full border ${globalBg.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
+                        onClick={() => setData((d) => ({ ...d, globalBg: p.hex, globalBgImage: '' }))}
+                        className={`w-4 h-4 rounded-full border ${!globalBgImage && globalBg.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
                         style={{ backgroundColor: p.hex }}
                       />
                     ))}
@@ -906,9 +1036,26 @@
                       type="color"
                       title="Custom background color"
                       value={globalBg}
-                      onChange={(e) => setData((d) => ({ ...d, globalBg: e.target.value }))}
+                      onChange={(e) => setData((d) => ({ ...d, globalBg: e.target.value, globalBgImage: '' }))}
                       className="w-5 h-5 rounded cursor-pointer border-0 bg-transparent ml-0.5"
                     />
+                    <button
+                      type="button"
+                      onClick={() => bgImgInputRef.current?.click()}
+                      className="ml-1 px-2 py-0.5 rounded border border-[#C9A96E]/70 bg-[#1B1524] text-[#C9A96E] text-[10px]"
+                    >
+                      🖼️ BG Pic
+                    </button>
+                    {globalBgImage && (
+                      <button
+                        type="button"
+                        onClick={() => setData((d) => ({ ...d, globalBgImage: '' }))}
+                        className="px-1.5 py-0.5 rounded bg-[#7A2032] text-white text-[10px]"
+                      >
+                        ✕
+                      </button>
+                    )}
+                    <input ref={bgImgInputRef} type="file" accept="image/*" onChange={handleBgImagePick} className="hidden" />
                   </div>
                 </div>
                 <button type="button" onClick={exportBackup} className="px-2.5 py-0.5 rounded border border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#7A2032] hover:text-white text-[10px]">
@@ -919,8 +1066,8 @@
           </header>
 
           <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
-            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} darkPage={darkPage} />}
-            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} />}
+            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} darkPage={darkPage} photoHandlers={photoHandlers} />}
+            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} />}
             {activeTab === 'studio' && (
               <DesignStudio
                 items={data.studioItems || []}
@@ -931,7 +1078,7 @@
               />
             )}
             {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && (
-              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} darkPage={darkPage} />
+              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} darkPage={darkPage} photoHandlers={photoHandlers} />
             )}
           </main>
         </div>
