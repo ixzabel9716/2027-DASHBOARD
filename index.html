@@ -28,6 +28,8 @@
       --gold: #C9A96E;
       --lilac: #C8B6E2;
       --crimson-seal: #7A2032;
+      --custom-font-color: #231F1D;
+      --custom-card-font-color: #EDE6F2;
     }
 
     body {
@@ -74,6 +76,16 @@
       { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
       { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
       { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
+    ];
+
+    const FONT_COLOR_PRESETS = [
+      { hex: '#231F1D', label: 'Espresso' },
+      { hex: '#FAF6FC', label: 'Ivory' },
+      { hex: '#C9A96E', label: 'Antique Gold' },
+      { hex: '#C8B6E2', label: 'Lilac' },
+      { hex: '#E0B7B7', label: 'Dusty Rose' },
+      { hex: '#98B4A6', label: 'Sage' },
+      { hex: '#7A2032', label: 'Crimson' },
     ];
 
     const STICKER_PACK = [
@@ -191,6 +203,8 @@
 
     const DEFAULT_DATA = {
       globalFont: 'playfair',
+      globalFontColor: '',
+      globalCardFontColor: '',
       globalBg: '#F5F1EB',
       globalBgImage: '',
       trackerMonth: 'January 2027',
@@ -308,21 +322,22 @@
       );
     }
 
-    function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null }) {
+    function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null, fontColor = '#EDE6F2' }) {
       return (
         <div
-          className={`relative rounded-md p-5 text-[#EDE6F2] shadow-lg ${className}`}
+          className={`relative rounded-md p-5 shadow-lg ${className}`}
           style={{
             background: 'linear-gradient(160deg, rgba(27,21,36,0.95) 0%, rgba(20,16,28,0.95) 100%)',
             border: '1px solid #C9A96E',
             boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
+            color: fontColor,
           }}
         >
           {(title || rightSlot) && (
             <div className="flex items-start justify-between gap-2 pb-2 mb-3 border-b border-[#C9A96E]/35">
               <div>
-                {title && <h3 className="italic text-xl text-[#FAF6FC]">{title}</h3>}
-                {subtitle && <p className="text-[11px] font-sans text-[#A99BB8]">{subtitle}</p>}
+                {title && <h3 className="italic text-xl" style={{ color: fontColor }}>{title}</h3>}
+                {subtitle && <p className="text-[11px] font-sans opacity-75">{subtitle}</p>}
               </div>
               {rightSlot}
             </div>
@@ -333,7 +348,7 @@
     }
 
     /* ---------------- UNIVERSAL PHOTO GALLERY (WORKS ON ANY TAB) ---------------- */
-    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos' }) {
+    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos', cardFontColor }) {
       const fileRef = useRef(null);
       const [uploading, setUploading] = useState(false);
 
@@ -357,6 +372,7 @@
       return (
         <GrimoireBox
           title={title}
+          fontColor={cardFontColor}
           rightSlot={
             <div>
               <button
@@ -371,7 +387,7 @@
           }
         >
           {photos.length === 0 ? (
-            <p className="text-xs font-sans text-[#A99BB8] italic">
+            <p className="text-xs font-sans opacity-75 italic">
               No pictures added here yet. Tap <strong>📷 Add Picture</strong> to upload photos from your iPhone.
             </p>
           ) : (
@@ -392,7 +408,8 @@
                     value={ph.caption || ''}
                     onChange={(e) => onUpdate(tabId, ph.id, { caption: e.target.value })}
                     placeholder="Add caption…"
-                    className="w-full bg-[#120E18] text-[#EDE6F2] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
+                    className="w-full bg-[#120E18] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
+                    style={{ color: cardFontColor }}
                   />
                 </div>
               ))}
@@ -403,7 +420,7 @@
     }
 
     /* ---------------- DESIGN STUDIO WITH PHOTO UPLOADS ---------------- */
-    function DesignStudio({ items, setItems, bg, setBg, darkPage }) {
+    function DesignStudio({ items, setItems, bg, setBg, pageFontColor }) {
       const [selectedId, setSelectedId] = useState(null);
       const [dragging, setDragging] = useState(null);
       const [activeDrawer, setActiveDrawer] = useState('stickers');
@@ -477,7 +494,7 @@
       return (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className={`italic text-2xl ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}>Freeform Design Studio</h2>
+            <h2 className="italic text-2xl" style={{ color: pageFontColor }}>Freeform Design Studio</h2>
             <div className="flex items-center gap-1.5 flex-wrap font-sans">
               <button type="button" onClick={() => fileInputRef.current?.click()}
                 className="px-3 py-1.5 rounded-full text-xs border bg-[#C9A96E] text-[#1B1524] font-semibold border-[#C9A96E] shadow-sm active:scale-95 transition">
@@ -634,7 +651,7 @@
     }
 
     /* ---------------- DAILY TRACKER ---------------- */
-    function DailyTrackerView({ data, setData, photoHandlers }) {
+    function DailyTrackerView({ data, setData, photoHandlers, cardFontColor }) {
       const [newActName, setNewActName] = useState('');
       const [newActIcon, setNewActIcon] = useState('✦');
       const month = data.trackerMonth || 'January 2027';
@@ -667,19 +684,19 @@
       const deleteLogRow = (id) => setData((p) => ({ ...p, energyLogs: p.energyLogs.filter((r) => r.id !== id) }));
 
       return (
-        <div className="space-y-6 font-sans">
-          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] text-[#EDE6F2] shadow-xl">
+        <div className="space-y-6 font-sans" style={{ color: cardFontColor }}>
+          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#1E1729] border-b border-[#524364]">
-              <h2 className="font-serif-editorial text-lg text-[#FAF6FC]">📊 Monthly Activity Progress Matrix</h2>
+              <h2 className="font-serif-editorial text-lg" style={{ color: cardFontColor }}>📊 Monthly Activity Progress Matrix</h2>
               <select value={month} onChange={(e) => setData((p) => ({ ...p, trackerMonth: e.target.value }))}
-                className="bg-[#120E18] border border-[#C9A96E] rounded px-3 py-1 text-xs text-[#FAF6FC]">
+                className="bg-[#120E18] border border-[#C9A96E] rounded px-3 py-1 text-xs" style={{ color: cardFontColor }}>
                 {MONTHS_2027.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#1B1524] text-[#C8B6E2]">
+                  <tr className="bg-[#1B1524] opacity-90">
                     <th className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 text-left min-w-[165px]">Activity</th>
                     {days.map((d) => <th key={d} className="border border-[#3E324D] px-1 py-1.5 text-center min-w-[26px] text-[10px] font-normal">{d}</th>)}
                     <th className="border border-[#3E324D] px-2 py-1.5 text-center min-w-[76px] text-[10px]">Total / Streak</th>
@@ -690,10 +707,10 @@
                     const stats = getStats(act.id);
                     return (
                       <tr key={act.id}>
-                        <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 font-medium text-[#EDE6F2]">
+                        <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 font-medium">
                           <div className="flex items-center justify-between gap-2">
                             <span className="truncate"><span className="mr-1.5">{act.icon}</span>{act.name}</span>
-                            <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] text-[#7B6E8D] hover:text-[#F2B8C2]">✕</button>
+                            <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
                           </div>
                         </td>
                         {days.map((d) => {
@@ -717,21 +734,21 @@
               </table>
             </div>
             <form onSubmit={addActivity} className="flex flex-wrap items-center gap-2 p-3 bg-[#1B1524] border-t border-[#3E324D]">
-              <input type="text" value={newActIcon} onChange={(e) => setNewActIcon(e.target.value)} className="w-10 text-center bg-[#120E18] border border-[#524364] rounded px-1 py-1 text-xs" />
-              <input type="text" value={newActName} onChange={(e) => setNewActName(e.target.value)} placeholder="Add new activity row…" className="flex-1 min-w-[150px] bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 text-xs text-[#EDE6F2]" />
+              <input type="text" value={newActIcon} onChange={(e) => setNewActIcon(e.target.value)} className="w-10 text-center bg-[#120E18] border border-[#524364] rounded px-1 py-1 text-xs" style={{ color: cardFontColor }} />
+              <input type="text" value={newActName} onChange={(e) => setNewActName(e.target.value)} placeholder="Add new activity row…" className="flex-1 min-w-[150px] bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 text-xs" style={{ color: cardFontColor }} />
               <button type="submit" className="px-3 py-1 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">+ Add Activity</button>
             </form>
           </div>
 
-          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] text-[#EDE6F2] shadow-xl">
+          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
             <div className="flex items-center justify-between px-4 py-2.5 bg-[#3D1C26] border-b border-[#524364]">
-              <h3 className="font-serif-editorial text-base text-[#FAF6FC]">⚡ Daily Activity & Energy Log</h3>
-              <button type="button" onClick={addLogRow} className="px-2.5 py-1 rounded bg-[#1B1524] border border-[#C9A96E]/70 text-[11px] text-[#FAF6FC]">+ Add Row</button>
+              <h3 className="font-serif-editorial text-base" style={{ color: cardFontColor }}>⚡ Daily Activity & Energy Log</h3>
+              <button type="button" onClick={addLogRow} className="px-2.5 py-1 rounded bg-[#1B1524] border border-[#C9A96E]/70 text-[11px]" style={{ color: cardFontColor }}>+ Add Row</button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#231926] text-[#E6DCEB]">
+                  <tr className="bg-[#231926]">
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left w-28">Date</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Top Win / Activity Completed</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-center w-32">Energy (1–5)</th>
@@ -742,8 +759,8 @@
                 <tbody>
                   {data.energyLogs.map((row) => (
                     <tr key={row.id}>
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.date} onChange={(e) => updateLogRow(row.id, { date: e.target.value })} placeholder="Jan 1" className="w-full bg-transparent px-1.5 py-1 text-xs text-[#EDE6F2]" /></td>
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.win} onChange={(e) => updateLogRow(row.id, { win: e.target.value })} placeholder="Win…" className="w-full bg-transparent px-1.5 py-1 text-xs text-[#EDE6F2]" /></td>
+                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.date} onChange={(e) => updateLogRow(row.id, { date: e.target.value })} placeholder="Jan 1" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
+                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.win} onChange={(e) => updateLogRow(row.id, { win: e.target.value })} placeholder="Win…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
                       <td className="border border-[#3E324D] p-1 text-center">
                         <select value={row.energy} onChange={(e) => updateLogRow(row.id, { energy: e.target.value })} className="bg-[#120E18] border border-[#524364] rounded px-2 py-0.5 text-xs text-[#C9A96E]">
                           <option value="">—</option>
@@ -752,8 +769,8 @@
                           <option value="5">5 / 5</option>
                         </select>
                       </td>
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.notes} onChange={(e) => updateLogRow(row.id, { notes: e.target.value })} placeholder="Notes…" className="w-full bg-transparent px-1.5 py-1 text-xs text-[#EDE6F2]" /></td>
-                      <td className="border border-[#3E324D] text-center"><button type="button" onClick={() => deleteLogRow(row.id)} className="text-[10px] text-[#7B6E8D] hover:text-[#F2B8C2]">✕</button></td>
+                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.notes} onChange={(e) => updateLogRow(row.id, { notes: e.target.value })} placeholder="Notes…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
+                      <td className="border border-[#3E324D] text-center"><button type="button" onClick={() => deleteLogRow(row.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -765,6 +782,7 @@
             tabId="daily-tracker"
             title="Tracker Photos & Progress Pics"
             photos={data.tabPhotos?.['daily-tracker'] || []}
+            cardFontColor={cardFontColor}
             {...photoHandlers}
           />
         </div>
@@ -772,7 +790,7 @@
     }
 
     /* ---------------- HOME VIEW ---------------- */
-    function HomeView({ data, setData, openTab, darkPage, photoHandlers }) {
+    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers }) {
       const [newTodo, setNewTodo] = useState('');
       const today = new Date();
       const weekday = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
@@ -792,10 +810,10 @@
         <div className="space-y-7">
           <div className="border-b border-[#C9A96E]/40 pb-4 flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h2 className={`text-3xl ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}>
-                {weekday} <span className={`italic ${darkPage ? 'text-[#C8B6E2]' : 'text-[#736A61]'}`}>{dateStr}</span>
+              <h2 className="text-3xl" style={{ color: pageFontColor }}>
+                {weekday} <span className="italic opacity-80">{dateStr}</span>
               </h2>
-              <p className={`text-xs font-sans mt-1 ${darkPage ? 'text-[#C8B6E2]' : 'text-[#5C534A]'}`}>🌙 {moon.name} • {moon.illumination}% illuminated</p>
+              <p className="text-xs font-sans mt-1 opacity-80" style={{ color: pageFontColor }}>🌙 {moon.name} • {moon.illumination}% illuminated</p>
             </div>
             <button type="button" onClick={() => openTab('daily-tracker')} className="px-3.5 py-1.5 rounded-full bg-[#7A2032] text-[#FAF6FC] border border-[#C9A96E] text-xs font-sans">
               Open Daily Tracker →
@@ -803,26 +821,27 @@
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <GrimoireBox title="To do" subtitle="Wax-seal completed tasks">
+            <GrimoireBox title="To do" subtitle="Wax-seal completed tasks" fontColor={cardFontColor}>
               <ul className="space-y-2.5 mb-4 font-sans">
                 {data.todos.map((item) => (
                   <li key={item.id} className="flex items-center gap-2.5">
                     <WaxSealCheckbox checked={item.done} onChange={() => toggleTodo(item.id)} />
-                    <span className={`text-sm ${item.done ? 'line-through text-[#8D7F9E]' : 'text-[#EDE6F2]'}`}>{item.text}</span>
+                    <span className={`text-sm ${item.done ? 'line-through opacity-50' : ''}`}>{item.text}</span>
                   </li>
                 ))}
               </ul>
               <form onSubmit={addTodo} className="flex gap-2 font-sans">
-                <input type="text" value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add a to-do…" className="flex-1 bg-[#120E18] border border-[#524364] rounded px-3 py-1.5 text-xs text-[#EDE6F2]" />
+                <input type="text" value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add a to-do…" className="flex-1 bg-[#120E18] border border-[#524364] rounded px-3 py-1.5 text-xs" style={{ color: cardFontColor }} />
                 <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
               </form>
             </GrimoireBox>
 
-            <GrimoireBox title="Daily Rituals">
+            <GrimoireBox title="Daily Rituals" fontColor={cardFontColor}>
               <div className="grid grid-cols-2 gap-2.5 font-sans">
                 {data.rituals.map((r) => (
                   <button key={r.id} type="button" onClick={() => toggleRitual(r.id)}
-                    className={`flex items-center gap-2 p-3 rounded border text-left transition ${r.done ? 'bg-[#7A2032]/45 border-[#C9A96E] text-white' : 'bg-[#120E18]/70 border-[#524364] text-[#D6CBE0]'}`}>
+                    className={`flex items-center gap-2 p-3 rounded border text-left transition ${r.done ? 'bg-[#7A2032]/45 border-[#C9A96E]' : 'bg-[#120E18]/70 border-[#524364]'}`}
+                    style={{ color: cardFontColor }}>
                     <span>{r.icon}</span>
                     <span className="text-xs">{r.label}</span>
                   </button>
@@ -835,11 +854,12 @@
             tabId="home"
             title="Vision Board & Home Photos"
             photos={data.tabPhotos?.['home'] || []}
+            cardFontColor={cardFontColor}
             {...photoHandlers}
           />
 
           <section>
-            <h3 className={`italic text-2xl mb-4 ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}>The Chambers (Tap any arch to open)</h3>
+            <h3 className="italic text-2xl mb-4" style={{ color: pageFontColor }}>The Chambers (Tap any arch to open)</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               {(data.chambers || []).map((ch) => {
                 const glass = GLASS_TINTS[ch.tint] || GLASS_TINTS.amethyst;
@@ -848,12 +868,12 @@
                     key={ch.id}
                     type="button"
                     onClick={() => openTab(ch.id)}
-                    className="text-center rounded-t-[140px] rounded-b-md border border-[#C9A96E]/80 px-4 pt-10 pb-5 text-[#F3ECF8] hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px]"
-                    style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)' }}
+                    className="text-center rounded-t-[140px] rounded-b-md border border-[#C9A96E]/80 px-4 pt-10 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px]"
+                    style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)', color: cardFontColor }}
                   >
                     <span className="text-[9px] uppercase tracking-[0.18em] text-[#C9A96E] font-sans">{ch.badge || 'Open'}</span>
-                    <h4 className="italic text-lg text-[#FAF6FC] mt-1">{ch.title}</h4>
-                    <p className="text-[11px] font-sans text-[#D6CBE0] mt-1 leading-snug">{ch.description}</p>
+                    <h4 className="italic text-lg mt-1">{ch.title}</h4>
+                    <p className="text-[11px] font-sans opacity-80 mt-1 leading-snug">{ch.description}</p>
                   </button>
                 );
               })}
@@ -864,7 +884,7 @@
     }
 
     /* ---------------- GENERIC EDITABLE TAB / CHAMBER PAGE ---------------- */
-    function SectionPage({ tab, data, setData, goHome, darkPage, photoHandlers }) {
+    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers }) {
       const [newItemText, setNewItemText] = useState('');
       const note = data.tabNotes[tab.id] || '';
       const list = data.tabChecklists[tab.id] || [];
@@ -885,8 +905,8 @@
             <div className="flex items-center gap-2.5">
               <span className="text-2xl">{tab.icon}</span>
               <div>
-                <h2 className={`font-serif-editorial italic text-3xl ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}>{tab.label}</h2>
-                {tab.desc && <p className={`text-xs ${darkPage ? 'text-[#C8B6E2]' : 'text-[#736A61]'}`}>{tab.desc}</p>}
+                <h2 className="font-serif-editorial italic text-3xl" style={{ color: pageFontColor }}>{tab.label}</h2>
+                {tab.desc && <p className="text-xs opacity-80" style={{ color: pageFontColor }}>{tab.desc}</p>}
               </div>
             </div>
             <button type="button" onClick={goHome} className="px-3 py-1.5 rounded border border-[#C9A96E] bg-[#FBF9F6] text-xs text-[#231F1D]">
@@ -895,29 +915,30 @@
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <GrimoireBox title="Checklist">
+            <GrimoireBox title="Checklist" fontColor={cardFontColor}>
               <ul className="space-y-2.5 mb-3">
-                {list.length === 0 && <li className="text-xs text-[#A99BB8] italic">No items yet — add your first one below.</li>}
+                {list.length === 0 && <li className="text-xs opacity-70 italic">No items yet — add your first one below.</li>}
                 {list.map((it) => (
                   <li key={it.id} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
-                      <span className={`text-xs truncate ${it.done ? 'line-through text-[#8D7F9E]' : 'text-[#EDE6F2]'}`}>{it.text}</span>
+                      <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
                     </div>
-                    <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] text-[#7B6E8D] hover:text-[#F2B8C2]">✕</button>
+                    <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
                   </li>
                 ))}
               </ul>
               <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
-                <input type="text" value={newItemText} onChange={(e) => setNewItemText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs text-[#EDE6F2]" />
+                <input type="text" value={newItemText} onChange={(e) => setNewItemText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs" style={{ color: cardFontColor }} />
                 <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
               </form>
             </GrimoireBox>
 
-            <GrimoireBox title="Notes & Details">
+            <GrimoireBox title="Notes & Details" fontColor={cardFontColor}>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={8}
                 placeholder={`Write your ${tab.label.toLowerCase()} notes, links, or details here…`}
-                className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs text-[#EDE6F2] focus:outline-none focus:border-[#C9A96E]" />
+                className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs focus:outline-none focus:border-[#C9A96E]"
+                style={{ color: cardFontColor }} />
             </GrimoireBox>
           </div>
 
@@ -925,6 +946,7 @@
             tabId={tab.id}
             title={`${tab.label} Photos`}
             photos={data.tabPhotos?.[tab.id] || []}
+            cardFontColor={cardFontColor}
             {...photoHandlers}
           />
         </div>
@@ -943,6 +965,8 @@
       const globalBg = data.globalBg || '#F5F1EB';
       const globalBgImage = data.globalBgImage || '';
       const darkPage = isDarkColor(globalBg) || !!globalBgImage;
+      const pageFontColor = data.globalFontColor || (darkPage ? '#FAF6FC' : '#231F1D');
+      const cardFontColor = data.globalCardFontColor || '#EDE6F2';
       const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
       const currentTabObj = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
 
@@ -984,17 +1008,18 @@
 
       return (
         <div
-          className={`min-h-screen flex flex-col transition-colors duration-200 ${darkPage ? 'text-[#FAF6FC]' : 'text-[#231F1D]'}`}
+          className="min-h-screen flex flex-col transition-colors duration-200"
           style={{
             fontFamily: activeFontCss,
             backgroundColor: globalBg,
+            color: pageFontColor,
             backgroundImage: globalBgImage ? `linear-gradient(rgba(20,16,28,0.45), rgba(20,16,28,0.45)), url(${globalBgImage})` : 'none',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundAttachment: 'fixed',
           }}
         >
-          {/* All 23 Tabs + Design Studio + Global Color, Wallpaper & Font Picker */}
+          {/* All 23 Tabs + Design Studio + Global Font, Font Color, Background & Wallpaper Picker */}
           <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
@@ -1014,19 +1039,53 @@
                 </div>
               ))}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 px-1 text-[11px] text-[#C8B6E2]">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <span className="text-[#C9A96E] font-serif-editorial italic">My 2027 Life Board</span>
                   <select value={data.globalFont} onChange={(e) => setData((p) => ({ ...p, globalFont: e.target.value }))}
                     className="bg-[#120E18] border border-[#524364] rounded px-2 py-0.5 text-[10px] text-[#EDE6F2]">
                     {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                   </select>
+
+                  {/* Font Color Picker */}
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] text-[#A99BB8]">Text:</span>
+                    {FONT_COLOR_PRESETS.map((p) => (
+                      <button
+                        key={p.hex}
+                        type="button"
+                        title={`Text: ${p.label}`}
+                        onClick={() => setData((d) => ({ ...d, globalFontColor: p.hex, globalCardFontColor: p.hex }))}
+                        className={`w-4 h-4 rounded-full border ${data.globalFontColor?.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
+                        style={{ backgroundColor: p.hex }}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      title="Custom font color"
+                      value={pageFontColor}
+                      onChange={(e) => setData((d) => ({ ...d, globalFontColor: e.target.value, globalCardFontColor: e.target.value }))}
+                      className="w-5 h-5 rounded cursor-pointer border-0 bg-transparent ml-0.5"
+                    />
+                    {data.globalFontColor && (
+                      <button
+                        type="button"
+                        title="Reset font color to auto"
+                        onClick={() => setData((d) => ({ ...d, globalFontColor: '', globalCardFontColor: '' }))}
+                        className="px-1 py-0.5 rounded bg-[#3C2D4D] text-[#C8B6E2] text-[9px]"
+                      >
+                        Auto
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Background Color & Wallpaper Picker */}
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] text-[#A99BB8]">BG:</span>
                     {BG_PRESETS.map((p) => (
                       <button
                         key={p.hex}
                         type="button"
-                        title={p.label}
+                        title={`BG: ${p.label}`}
                         onClick={() => setData((d) => ({ ...d, globalBg: p.hex, globalBgImage: '' }))}
                         className={`w-4 h-4 rounded-full border ${!globalBgImage && globalBg.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
                         style={{ backgroundColor: p.hex }}
@@ -1066,19 +1125,19 @@
           </header>
 
           <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
-            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} darkPage={darkPage} photoHandlers={photoHandlers} />}
-            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} />}
+            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} />}
+            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} cardFontColor={cardFontColor} />}
             {activeTab === 'studio' && (
               <DesignStudio
                 items={data.studioItems || []}
                 setItems={(updater) => setData((p) => ({ ...p, studioItems: typeof updater === 'function' ? updater(p.studioItems || []) : updater }))}
                 bg={data.studioBg || '#F5F1EB'}
                 setBg={(c) => setData((p) => ({ ...p, studioBg: c }))}
-                darkPage={darkPage}
+                pageFontColor={pageFontColor}
               />
             )}
             {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && (
-              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} darkPage={darkPage} photoHandlers={photoHandlers} />
+              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} />
             )}
           </main>
         </div>
