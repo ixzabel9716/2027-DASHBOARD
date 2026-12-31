@@ -1512,62 +1512,106 @@
       );
     }
 
-    function PageOverlays({ activeTab, data, setData, markupOpen }) {
-      const items = data.pageOverlays?.[activeTab] || [];
-      const [drag, setDrag] = useState(null);
-      if (!items.length) return null;
+function PageOverlays({ activeTab, data, setData, markupOpen }) {
+  const items = data.pageOverlays?.[activeTab] || [];
+  const [drag, setDrag] = useState(null);
+  if (!items.length) return null;
 
-      const upd = (id, patch) => setData((p) => ({
-        ...p,
-        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it) },
-      }));
-      const del = (id) => setData((p) => ({
-        ...p,
-        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id) },
-      }));
+  const upd = (id, patch) => setData((p) => ({
+    ...p,
+    pageOverlays: {
+      ...(p.pageOverlays || {}),
+      [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it),
+    },
+  }));
 
-      const onDown = (e, it) => {
-        e.stopPropagation();
-        const pt = e.touches ? e.touches[0] : e;
-        setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
-      };
-      const onMove = (e) => {
-        if (!drag) return;
-        const pt = e.touches ? e.touches[0] : e;
-        upd(drag.id, { x: Math.max(0, drag.ox + pt.clientX - drag.sx), y: Math.max(0, drag.oy + pt.clientY - drag.sy) });
-      };
+  const del = (id) => setData((p) => ({
+    ...p,
+    pageOverlays: {
+      ...(p.pageOverlays || {}),
+      [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id),
+    },
+  }));
 
-      return (
-        <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
-          {items.map((it) => (
-            <div key={it.id}
-              onMouseDown={(e) => { if (markupOpen) onDown(e, it); }}
-              onTouchStart={(e) => { if (markupOpen) onDown(e, it); }}
-              className={`absolute group ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
-              style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}>
-              {markupOpen && (
-                <button type="button" onClick={() => del(it.id)}
-                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-90 hover:opacity-100 shadow">✕</button>
-              )}
-              {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
-              {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
-              {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
-              {it.kind === 'textbox' && (
-                <textarea value={it.text} readOnly={!markupOpen} onChange={(e) => upd(it.id, { text: e.target.value })}
-                  className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
-              )}
-              {it.kind === 'shape' && (
-                <div style={{
-                  width: it.w || 110, height: it.h || 110, backgroundColor: 'rgba(138,40,68,0.45)', border: '2px solid #E2C285',
-                  borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
-                  transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
-                }} />
-              )}
+  const onDown = (e, it) => {
+    if (!markupOpen) return;
+    e.stopPropagation();
+    const pt = e.touches ? e.touches[0] : e;
+    setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+  };
+
+  const onMove = (e) => {
+    if (!drag || !markupOpen) return;
+    const pt = e.touches ? e.touches[0] : e;
+    upd(drag.id, {
+      x: Math.max(0, drag.ox + pt.clientX - drag.sx),
+      y: Math.max(0, drag.oy + pt.clientY - drag.sy),
+    });
+  };
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-30"
+      onMouseMove={onMove}
+      onMouseUp={() => setDrag(null)}
+      onTouchMove={onMove}
+      onTouchEnd={() => setDrag(null)}
+    >
+      {items.map((it) => (
+        <div
+          key={it.id}
+          onMouseDown={(e) => onDown(e, it)}
+          onTouchStart={(e) => onDown(e, it)}
+          className={`absolute ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+          style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}
+        >
+          {markupOpen && (
+            <button
+              type="button"
+              onClick={() => del(it.id)}
+              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] shadow"
+            >
+              ✕
+            </button>
+          )}
+          {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
+          {it.kind === 'badge' && (
+            <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">
+              {it.text}
             </div>
-          ))}
+          )}
+          {it.kind === 'image' && (
+            <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />
+          )}
+          {it.kind === 'textbox' && (
+            <textarea
+              value={it.text}
+              readOnly={!markupOpen}
+              onChange={(e) => upd(it.id, { text: e.target.value })}
+              className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg"
+              style={{ width: it.w || 220, height: 80 }}
+            />
+          )}
+          {it.kind === 'shape' && (
+            <div
+              style={{
+                width: it.w || 110,
+                height: it.h || 110,
+                backgroundColor: 'rgba(138,40,68,0.45)',
+                border: '2px solid #E2C285',
+                borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
+                transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
+              }}
+            />
+          )}
         </div>
-      );
-    }
+      ))}
+    </div>
+  );
+}
+        
+    
+
 
     function App() {
       const [data, setData] = useState(loadData);
