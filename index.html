@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -19,15 +19,15 @@
 
   <style>
     :root {
-      --linen: #1F1526;
+      --linen: #F5F1EB;
       --oatmeal: #EAE4DA;
       --parchment: #FBF9F6;
       --taupe-border: #D8CFC2;
-      --ink: #F7EFE6;
+      --ink: #231F1D;
       --muted-ink: #736A61;
-      --gold: #E2C285;
+      --gold: #C9A96E;
       --lilac: #C8B6E2;
-      --crimson-seal: #8A2844;
+      --crimson-seal: #7A2032;
     }
 
     body {
@@ -62,72 +62,6 @@
     .drag-handle:active { cursor: grabbing; }
     .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #C9A96E; }
     .drop-target { outline: 2px solid #C9A96E !important; background-color: rgba(201,169,110,0.08) !important; }
-  
-    /* --- ROMANTASY OVERHAUL --- */
-    @keyframes candleFlicker {
-      0%, 100% { opacity: 0.72; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.06); }
-    }
-    @keyframes starDrift {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      25% { opacity: 0.65; }
-      75% { opacity: 0.45; }
-      100% { transform: translateY(-60px) translateX(12px); opacity: 0; }
-    }
-    .romantasy-glow {
-      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(212, 175, 114, 0.45), 0 12px 32px rgba(20, 8, 30, 0.35), 0 0 24px rgba(190, 120, 160, 0.14);
-    }
-    .romantasy-arch {
-      position: relative;
-      border-top-left-radius: 150px;
-      border-top-right-radius: 150px;
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      box-shadow: inset 0 0 26px rgba(235, 195, 220, 0.18), 0 12px 26px rgba(18, 10, 26, 0.28);
-    }
-    .romantasy-arch::before {
-      content: '✦';
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #E2C285;
-      font-size: 13px;
-      text-shadow: 0 0 8px rgba(226, 194, 133, 0.85);
-      pointer-events: none;
-    }
-    .romantasy-starfield {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 18%, rgba(226, 194, 133, 0.65), transparent),
-        radial-gradient(1px 1px at 28% 72%, rgba(230, 195, 225, 0.55), transparent),
-        radial-gradient(1.5px 1.5px at 64% 24%, rgba(226, 194, 133, 0.6), transparent),
-        radial-gradient(1px 1px at 82% 58%, rgba(230, 195, 225, 0.5), transparent),
-        radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.45), transparent),
-        radial-gradient(1px 1px at 91% 14%, rgba(255, 240, 220, 0.55), transparent);
-    }
-    .romantasy-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      color: #E2C285;
-      font-size: 11px;
-      letter-spacing: 0.25em;
-      opacity: 0.85;
-      margin: 6px 0 10px;
-    }
-    .romantasy-divider::before,
-    .romantasy-divider::after {
-      content: '';
-      height: 1px;
-      flex: 1;
-      background: linear-gradient(90deg, transparent, rgba(226, 194, 133, 0.7), transparent);
-    }
-
   </style>
 </head>
 <body>
@@ -142,7 +76,6 @@
       { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
       { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
       { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
-      { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
       { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
       { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
       { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
@@ -181,14 +114,14 @@
     ];
 
     const BG_PRESETS = [
-      { hex: '#1F1526', label: 'Velvet Dusk' },
-      { hex: '#140F1C', label: 'Starlit Night' },
-      { hex: '#2D1724', label: 'Rose Velvet' },
-      { hex: '#19222C', label: 'Night Court' },
-      { hex: '#1B2621', label: 'Faerie Moss' },
-      { hex: '#F6EFE8', label: 'Warm Parchment' },
-      { hex: '#EFE4EA', label: 'Blush Vellum' },
+      { hex: '#F5F1EB', label: 'Linen' },
+      { hex: '#EAE4DA', label: 'Oatmeal' },
       { hex: '#E8DFEE', label: 'Lilac Mist' },
+      { hex: '#DCE5DC', label: 'Sage' },
+      { hex: '#1B1524', label: 'Midnight' },
+      { hex: '#14101C', label: 'Obsidian' },
+      { hex: '#2D1A22', label: 'Burgundy' },
+      { hex: '#1A242D', label: 'Slate Blue' },
     ];
 
     const STUDIO_COLORS = [
@@ -308,10 +241,10 @@
     };
 
     const DEFAULT_DATA = {
-      globalFont: 'cormorant',
+      globalFont: 'playfair',
       globalFontColor: '',
       globalCardFontColor: '',
-      globalBg: '#1F1526',
+      globalBg: '#F5F1EB',
       globalBgImage: '',
       showEditTools: true,
       trackerMonth: 'January 2027',
@@ -452,10 +385,10 @@
     function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null, fontColor = '#EDE6F2' }) {
       return (
         <div
-          className={`relative rounded-lg p-5 romantasy-glow ${className}`}
+          className={`relative rounded-md p-5 shadow-lg ${className}`}
           style={{
-            background: 'linear-gradient(160deg, rgba(35,23,46,0.92) 0%, rgba(20,13,28,0.95) 100%)',
-            border: '1px solid rgba(226,194,133,0.78)',
+            background: 'linear-gradient(160deg, rgba(27,21,36,0.95) 0%, rgba(20,16,28,0.95) 100%)',
+            border: '1px solid #C9A96E',
             boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
             color: fontColor,
           }}
@@ -1287,7 +1220,7 @@
                       setDragChIdx(null);
                     }}
                     onClick={() => openTab(ch.id)}
-                    className={`text-center romantasy-arch border border-[#E2C285]/80 px-4 pt-11 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
+                    className={`text-center rounded-t-[140px] rounded-b-md border border-[#C9A96E]/80 px-4 pt-10 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
                     style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)', color: cardFontColor }}
                   >
                     <span className="text-[9px] uppercase tracking-[0.18em] text-[#C9A96E] font-sans">{ch.badge || 'Open'}</span>
@@ -1408,7 +1341,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }, [data]);
 
-      const globalBg = data.globalBg || '#1F1526';
+      const globalBg = data.globalBg || '#F5F1EB';
       const globalBgImage = data.globalBgImage || '';
       const showEditTools = typeof data.showEditTools === 'boolean' ? data.showEditTools : true;
       const darkPage = isDarkColor(globalBg) || !!globalBgImage;
@@ -1477,8 +1410,7 @@
             backgroundAttachment: 'fixed',
           }}
         >
-          <div className="romantasy-starfield" aria-hidden="true" />
-          <header className="relative z-10 bg-[#181020]/95 border-b border-[#E2C285]/70 px-2 pt-2 pb-1.5 font-sans shadow-lg">
+          <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
                 <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-9 gap-1">
@@ -1599,7 +1531,7 @@
             </div>
           </header>
 
-          <main className="relative z-10 flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
+          <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
             {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
             {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} headerHandler={headerHandler} pageFontColor={pageFontColor} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
             {activeTab === 'studio' && (
