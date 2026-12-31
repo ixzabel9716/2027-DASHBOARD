@@ -1450,6 +1450,39 @@
 
       const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
       const currentTab = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+      const currentIdx = ALL_TABS.findIndex((t) => t.id === activeTab);
+      const touchStartRef = useRef(null);
+
+      const goPrevPage = () => {
+        if (currentIdx > 0) setActiveTab(ALL_TABS[currentIdx - 1].id);
+      };
+      const goNextPage = () => {
+        if (currentIdx < ALL_TABS.length - 1) setActiveTab(ALL_TABS[currentIdx + 1].id);
+      };
+
+      const onSwipeStart = (e) => {
+        // Ignore swipes starting on interactive inputs, textareas, canvases, sliders, or dragged overlays
+        const tag = (e.target.tagName || '').toUpperCase();
+        if (['INPUT', 'TEXTAREA', 'SELECT', 'CANVAS', 'BUTTON'].includes(tag)) return;
+        const t = e.touches?.[0];
+        if (!t) return;
+        touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+      };
+
+      const onSwipeEnd = (e) => {
+        if (!touchStartRef.current) return;
+        const t = e.changedTouches?.[0];
+        if (!t) return;
+        const dx = t.clientX - touchStartRef.current.x;
+        const dy = t.clientY - touchStartRef.current.y;
+        const dt = Date.now() - touchStartRef.current.time;
+        touchStartRef.current = null;
+        // Require mostly horizontal swipe, at least 65px, within 500ms
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 500) {
+          if (dx < 0) goNextPage();
+          else goPrevPage();
+        }
+      };
 
       return (
         <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss, fontSize: (data.globalFontSize || 16) + 'px' }}>
@@ -1457,7 +1490,7 @@
 
           {/* Main Workspace */}
           <PageOverlays activeTab={activeTab} data={data} setData={setData} />
-          <main className={`relative z-10 flex-1 pr-11 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
+          <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className={`relative z-10 flex-1 pr-11 pb-20 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
             <GlobalEditBar activeTab={activeTab} data={data} setData={setData} />
             {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
@@ -1470,6 +1503,32 @@
               <GenericSection tab={currentTab} data={data} setData={setData} />
             )}
           </main>
+
+
+          {/* Floating Bottom Swipe / Page Navigation Bar */}
+          <div className="fixed bottom-3 left-3 right-12 z-30 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#140E1D]/90 border border-[#E2C285]/60 shadow-xl font-sans text-[11px] text-[#C8B6E2]">
+              <button
+                type="button"
+                onClick={goPrevPage}
+                disabled={currentIdx <= 0}
+                className="px-2 py-0.5 rounded-full hover:bg-[#2A1B36] disabled:opacity-30 text-[#E2C285]"
+              >
+                ‹ Prev
+              </button>
+              <span className="px-2 text-[#F7EFE6] font-cinzel text-[10px] tracking-wider uppercase">
+                {currentTab.icon} {currentTab.label} ({currentIdx + 1}/{ALL_TABS.length})
+              </span>
+              <button
+                type="button"
+                onClick={goNextPage}
+                disabled={currentIdx >= ALL_TABS.length - 1}
+                className="px-2 py-0.5 rounded-full hover:bg-[#2A1B36] disabled:opacity-30 text-[#E2C285]"
+              >
+                Next ›
+              </button>
+            </div>
+          </div>
 
           {/* Smart Side Tabs (Fixed right edge, accessible on EVERY page for instant switching) */}
           <aside className="fixed right-0 top-0 bottom-0 z-40 w-9 bg-[#120B1A]/95 border-l border-[#E2C285]/60 flex flex-col items-center py-2 overflow-y-auto gap-1 shadow-2xl">
