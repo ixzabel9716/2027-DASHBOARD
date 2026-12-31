@@ -1098,8 +1098,7 @@
       { id: 'parchment', label: 'Parchment', bg: '#F6EFE8', font: 'playfair', text: '#231F1D' },
     ];
 
-    function GlobalEditBar({ activeTab, data, setData }) {
-      const [open, setOpen] = useState(false);
+    function GlobalEditBar({ activeTab, data, setData, open, setOpen }) {
       const [tool, setTool] = useState('themes'); // themes | colors | fonts | stickers | pencil | text2pencil | photos | textbox | shapes
       const [inkColor, setInkColor] = useState('#E2C285');
       const [inkSize, setInkSize] = useState(3);
@@ -1388,7 +1387,7 @@
       );
     }
 
-    function PageOverlays({ activeTab, data, setData }) {
+    function PageOverlays({ activeTab, data, setData, markupOpen }) {
       const items = data.pageOverlays?.[activeTab] || [];
       const [drag, setDrag] = useState(null);
       if (!items.length) return null;
@@ -1416,15 +1415,20 @@
       return (
         <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
           {items.map((it) => (
-            <div key={it.id} onMouseDown={(e) => onDown(e, it)} onTouchStart={(e) => onDown(e, it)}
-              className="pointer-events-auto absolute group" style={{ left: it.x, top: it.y, cursor: 'grab' }}>
-              <button type="button" onClick={() => del(it.id)}
-                className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-80 hover:opacity-100">✕</button>
+            <div key={it.id}
+              onMouseDown={(e) => { if (markupOpen) onDown(e, it); }}
+              onTouchStart={(e) => { if (markupOpen) onDown(e, it); }}
+              className={`absolute group ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}>
+              {markupOpen && (
+                <button type="button" onClick={() => del(it.id)}
+                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-90 hover:opacity-100 shadow">✕</button>
+              )}
               {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
               {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
               {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
               {it.kind === 'textbox' && (
-                <textarea value={it.text} onChange={(e) => upd(it.id, { text: e.target.value })}
+                <textarea value={it.text} readOnly={!markupOpen} onChange={(e) => upd(it.id, { text: e.target.value })}
                   className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
               )}
               {it.kind === 'shape' && (
@@ -1443,6 +1447,7 @@
     function App() {
       const [data, setData] = useState(loadData);
       const [activeTab, setActiveTab] = useState('cover'); // Opens straight to the Planner Cover!
+      const [markupOpen, setMarkupOpen] = useState(false);
 
       useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
@@ -1489,9 +1494,9 @@
           <div className="romantasy-starfield" aria-hidden="true" />
 
           {/* Main Workspace */}
-          <PageOverlays activeTab={activeTab} data={data} setData={setData} />
+          <PageOverlays activeTab={activeTab} data={data} setData={setData} markupOpen={markupOpen} />
           <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className={`relative z-10 flex-1 pr-11 pb-20 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
-            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} />
+            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} />
             {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
             {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
