@@ -790,45 +790,166 @@
       );
     }
 
-    /* ---------------- BOOKS HUB (PHOTO 1) ---------------- */
+    /* ---------------- BOOKS HUB (FULLY OPENABLE SECTIONS & SUB-SECTIONS) ---------------- */
     function BooksHubView({ data, setData }) {
       const [activeCatId, setActiveCatId] = useState(null);
+      const [activeSub, setActiveSub] = useState(null);
+      const [newBookTitle, setNewBookTitle] = useState('');
       const bookNotes = data.bookNotes || {};
+      const bookChecklists = data.bookChecklists || {};
       const activeCat = BOOK_CATEGORIES.find((c) => c.id === activeCatId);
+
+      const openCategory = (catId) => {
+        if (activeCatId === catId) {
+          setActiveCatId(null);
+          setActiveSub(null);
+        } else {
+          setActiveCatId(catId);
+          const cat = BOOK_CATEGORIES.find((c) => c.id === catId);
+          setActiveSub(cat ? cat.items[0] : null);
+        }
+      };
+
+      const toggleBookItem = (key, id) => {
+        const list = bookChecklists[key] || [];
+        setData((p) => ({
+          ...p,
+          bookChecklists: { ...(p.bookChecklists || {}), [key]: list.map((it) => it.id === id ? { ...it, done: !it.done } : it) },
+        }));
+      };
+
+      const addBookItem = (key, e) => {
+        e.preventDefault();
+        if (!newBookTitle.trim()) return;
+        const list = bookChecklists[key] || [];
+        setData((p) => ({
+          ...p,
+          bookChecklists: { ...(p.bookChecklists || {}), [key]: [{ id: 'bi-' + Date.now(), text: newBookTitle.trim(), done: false }, ...list] },
+        }));
+        setNewBookTitle('');
+      };
 
       return (
         <div className="space-y-5">
           <div className="border-b border-[#E2C285]/40 pb-3">
             <h2 className="font-cinzel text-2xl text-[#E2C285]">📚 Books & Story Sanctum</h2>
-            <p className="text-xs font-sans text-[#C8B6E2]">Tap any ornate emblem to open its writing & reading notes.</p>
+            <p className="text-xs font-sans text-[#C8B6E2]">Tap any category card or sub-section to open its dedicated notes & checklist.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {BOOK_CATEGORIES.map((cat) => (
-              <button key={cat.id} type="button" onClick={() => setActiveCatId(activeCatId === cat.id ? null : cat.id)}
-                className={`rounded-xl p-4 text-center border border-[#E2C285]/70 romantasy-glow transition hover:-translate-y-1 ${activeCatId === cat.id ? 'ring-2 ring-[#E2C285]' : ''}`}
-                style={{ background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)' }}>
-                <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
-                <h3 className="font-cinzel text-sm tracking-[0.1em] uppercase text-[#FAF6FC]">{cat.title}</h3>
-                <ul className="mt-2 space-y-0.5 text-[10px] font-sans uppercase tracking-wider text-[#C8B6E2]">
-                  {cat.items.map((sub) => <li key={sub}>{sub}</li>)}
-                </ul>
-              </button>
-            ))}
-          </div>
-          {activeCat && (
-            <GrimoireCard title={`${activeCat.title} — Notes`} rightSlot={<button onClick={() => setActiveCatId(null)} className="text-xs px-2 py-0.5 bg-[#8A2844] rounded text-white">Close</button>}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {activeCat.items.map((sub) => {
-                  const k = `${activeCat.id}::${sub}`;
-                  return (
-                    <div key={sub}>
-                      <label className="block text-[11px] font-sans uppercase text-[#E2C285] mb-1">✦ {sub}</label>
-                      <textarea rows={3} value={bookNotes[k] || ''} onChange={(e) => setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [k]: e.target.value } }))}
-                        className="w-full bg-[#120E18] border border-[#524364] rounded p-2 text-xs font-sans text-[#F7EFE6]" />
+            {BOOK_CATEGORIES.map((cat) => {
+              const isOpen = activeCatId === cat.id;
+              return (
+                <div
+                  key={cat.id}
+                  onClick={() => openCategory(cat.id)}
+                  className={`cursor-pointer rounded-xl p-4 text-center border border-[#E2C285]/70 romantasy-glow transition hover:-translate-y-1 flex flex-col justify-between ${isOpen ? 'ring-2 ring-[#E2C285]' : ''}`}
+                  style={{ background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)' }}
+                >
+                  <div>
+                    <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
+                    <h3 className="font-cinzel text-sm tracking-[0.1em] uppercase text-[#FAF6FC]">{cat.title}</h3>
+                    <div className="mt-2.5 space-y-1">
+                      {cat.items.map((sub) => (
+                        <button
+                          key={sub}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveCatId(cat.id);
+                            setActiveSub(sub);
+                          }}
+                          className={`w-full text-[10px] font-sans uppercase tracking-wider px-2 py-1 rounded border transition ${
+                            isOpen && activeSub === sub
+                              ? 'bg-[#8A2844] border-[#E2C285] text-white'
+                              : 'bg-[#140E1D]/70 border-[#524364]/60 text-[#C8B6E2] hover:border-[#E2C285]'
+                          }`}
+                        >
+                          {sub}
+                        </button>
+                      ))}
                     </div>
-                  );
-                })}
+                  </div>
+                  <div className="mt-3 text-[10px] font-sans text-[#E2C285] uppercase tracking-wider">
+                    {isOpen ? '▲ Close Section' : '▼ Tap to Open'}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {activeCat && (
+            <GrimoireCard
+              title={`${activeCat.title}${activeSub ? ' — ' + activeSub : ''}`}
+              rightSlot={
+                <button type="button" onClick={() => { setActiveCatId(null); setActiveSub(null); }}
+                  className="text-xs px-2.5 py-1 bg-[#8A2844] border border-[#E2C285] rounded text-white font-sans">
+                  Close
+                </button>
+              }
+            >
+              {/* Sub-section pill tabs */}
+              <div className="flex flex-wrap gap-1.5 mb-4 font-sans">
+                {activeCat.items.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => setActiveSub(sub)}
+                    className={`px-3 py-1 rounded-full text-[11px] border transition ${
+                      activeSub === sub
+                        ? 'bg-[#8A2844] border-[#E2C285] text-white'
+                        : 'bg-[#140E1D] border-[#524364] text-[#C8B6E2] hover:border-[#E2C285]'
+                    }`}
+                  >
+                    ✦ {sub}
+                  </button>
+                ))}
               </div>
+
+              {activeSub && (() => {
+                const k = `${activeCat.id}::${activeSub}`;
+                const list = bookChecklists[k] || [];
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-sans">
+                    <div>
+                      <label className="block text-[11px] uppercase text-[#E2C285] mb-1.5 font-semibold">Notes for {activeSub}</label>
+                      <textarea
+                        rows={7}
+                        value={bookNotes[k] || ''}
+                        onChange={(e) => setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [k]: e.target.value } }))}
+                        placeholder={`Write your ${activeSub.toLowerCase()} details, ideas, or quotes here…`}
+                        className="w-full bg-[#120E18] border border-[#524364] rounded-lg p-3 text-xs text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] uppercase text-[#E2C285] mb-1.5 font-semibold">Checklist for {activeSub}</label>
+                      <ul className="space-y-2 mb-3 text-xs max-h-40 overflow-y-auto">
+                        {list.length === 0 && <li className="italic opacity-60">No items yet.</li>}
+                        {list.map((it) => (
+                          <li key={it.id} className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleBookItem(k, it.id)}
+                              className={`wax-seal-btn w-5 h-5 rounded-full border border-[#E2C285] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#8A2844]' : ''}`}
+                            >
+                              {it.done ? '✦' : ''}
+                            </button>
+                            <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <form onSubmit={(e) => addBookItem(k, e)} className="flex gap-2">
+                        <input
+                          value={newBookTitle}
+                          onChange={(e) => setNewBookTitle(e.target.value)}
+                          placeholder={`Add to ${activeSub}…`}
+                          className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs text-[#F7EFE6]"
+                        />
+                        <button type="submit" className="px-3 py-1.5 rounded bg-[#8A2844] border border-[#E2C285] text-xs text-white">Add</button>
+                      </form>
+                    </div>
+                  </div>
+                );
+              })()}
             </GrimoireCard>
           )}
         </div>
@@ -1077,7 +1198,7 @@
                 open ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#181020]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2A1B36]'
               }`}
             >
-              {open ? '✕ Close Edit' : '✎ Edit Page'}
+              {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
             </button>
             <div className="text-[10px] tracking-[0.18em] uppercase text-[#C8B6E2]/80">
               {activeTab.replace('-', ' ')}
@@ -1141,14 +1262,37 @@
               )}
 
               {tool === 'fonts' && (
-                <div className="flex flex-wrap gap-2">
-                  {FONT_OPTIONS.map((f) => (
-                    <button key={f.id} type="button" onClick={() => setData((p) => ({ ...p, globalFont: f.id }))}
-                      className={`px-3 py-1 rounded border text-xs ${data.globalFont === f.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}
-                      style={{ fontFamily: f.css }}>
-                      {f.label}
-                    </button>
-                  ))}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap gap-2">
+                    {FONT_OPTIONS.map((f) => (
+                      <button key={f.id} type="button" onClick={() => setData((p) => ({ ...p, globalFont: f.id }))}
+                        className={`px-3 py-1 rounded border text-xs ${data.globalFont === f.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}
+                        style={{ fontFamily: f.css }}>
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#3E324D]/60">
+                    <label className="flex items-center gap-2 text-[#C8B6E2]">
+                      <span>Font Size ({data.globalFontSize || 16}px)</span>
+                      <input type="range" min="12" max="24" value={data.globalFontSize || 16}
+                        onChange={(e) => setData((p) => ({ ...p, globalFontSize: Number(e.target.value) }))}
+                        className="w-28 accent-[#E2C285]" />
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[#C8B6E2]">Layout:</span>
+                      {[
+                        { id: 'normal', label: 'Standard' },
+                        { id: 'compact', label: 'Compact' },
+                        { id: 'wide', label: 'Wide' },
+                      ].map((lm) => (
+                        <button key={lm.id} type="button" onClick={() => setData((p) => ({ ...p, layoutMode: lm.id }))}
+                          className={`px-2 py-0.5 rounded border text-[10px] ${(data.layoutMode || 'normal') === lm.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}>
+                          {lm.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -1308,12 +1452,12 @@
       const currentTab = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
 
       return (
-        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss }}>
+        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss, fontSize: (data.globalFontSize || 16) + 'px' }}>
           <div className="romantasy-starfield" aria-hidden="true" />
 
           {/* Main Workspace */}
           <PageOverlays activeTab={activeTab} data={data} setData={setData} />
-          <main className="relative z-10 flex-1 p-3 md:p-6 pr-11 max-w-[1300px] mx-auto w-full">
+          <main className={`relative z-10 flex-1 pr-11 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
             <GlobalEditBar activeTab={activeTab} data={data} setData={setData} />
             {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
