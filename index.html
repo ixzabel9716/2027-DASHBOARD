@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -19,15 +19,15 @@
 
   <style>
     :root {
-      --linen: #F5F1EB;
+      --linen: #1F1526;
       --oatmeal: #EAE4DA;
       --parchment: #FBF9F6;
       --taupe-border: #D8CFC2;
-      --ink: #231F1D;
+      --ink: #F7EFE6;
       --muted-ink: #736A61;
-      --gold: #C9A96E;
+      --gold: #E2C285;
       --lilac: #C8B6E2;
-      --crimson-seal: #7A2032;
+      --crimson-seal: #8A2844;
     }
 
     body {
@@ -62,6 +62,72 @@
     .drag-handle:active { cursor: grabbing; }
     .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #C9A96E; }
     .drop-target { outline: 2px solid #C9A96E !important; background-color: rgba(201,169,110,0.08) !important; }
+  
+    /* --- ROMANTASY OVERHAUL --- */
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    @keyframes starDrift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      25% { opacity: 0.65; }
+      75% { opacity: 0.45; }
+      100% { transform: translateY(-60px) translateX(12px); opacity: 0; }
+    }
+    .romantasy-glow {
+      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(212, 175, 114, 0.45), 0 12px 32px rgba(20, 8, 30, 0.35), 0 0 24px rgba(190, 120, 160, 0.14);
+    }
+    .romantasy-arch {
+      position: relative;
+      border-top-left-radius: 150px;
+      border-top-right-radius: 150px;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      box-shadow: inset 0 0 26px rgba(235, 195, 220, 0.18), 0 12px 26px rgba(18, 10, 26, 0.28);
+    }
+    .romantasy-arch::before {
+      content: '✦';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #E2C285;
+      font-size: 13px;
+      text-shadow: 0 0 8px rgba(226, 194, 133, 0.85);
+      pointer-events: none;
+    }
+    .romantasy-starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(226, 194, 133, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(230, 195, 225, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 64% 24%, rgba(226, 194, 133, 0.6), transparent),
+        radial-gradient(1px 1px at 82% 58%, rgba(230, 195, 225, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.45), transparent),
+        radial-gradient(1px 1px at 91% 14%, rgba(255, 240, 220, 0.55), transparent);
+    }
+    .romantasy-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #E2C285;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      opacity: 0.85;
+      margin: 6px 0 10px;
+    }
+    .romantasy-divider::before,
+    .romantasy-divider::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(226, 194, 133, 0.7), transparent);
+    }
+
   </style>
 </head>
 <body>
@@ -76,6 +142,7 @@
       { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
       { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
       { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
+      { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
       { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
       { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
       { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
@@ -114,14 +181,14 @@
     ];
 
     const BG_PRESETS = [
-      { hex: '#F5F1EB', label: 'Linen' },
-      { hex: '#EAE4DA', label: 'Oatmeal' },
+      { hex: '#1F1526', label: 'Velvet Dusk' },
+      { hex: '#140F1C', label: 'Starlit Night' },
+      { hex: '#2D1724', label: 'Rose Velvet' },
+      { hex: '#19222C', label: 'Night Court' },
+      { hex: '#1B2621', label: 'Faerie Moss' },
+      { hex: '#F6EFE8', label: 'Warm Parchment' },
+      { hex: '#EFE4EA', label: 'Blush Vellum' },
       { hex: '#E8DFEE', label: 'Lilac Mist' },
-      { hex: '#DCE5DC', label: 'Sage' },
-      { hex: '#1B1524', label: 'Midnight' },
-      { hex: '#14101C', label: 'Obsidian' },
-      { hex: '#2D1A22', label: 'Burgundy' },
-      { hex: '#1A242D', label: 'Slate Blue' },
     ];
 
     const STUDIO_COLORS = [
@@ -241,10 +308,10 @@
     };
 
     const DEFAULT_DATA = {
-      globalFont: 'playfair',
+      globalFont: 'cormorant',
       globalFontColor: '',
       globalCardFontColor: '',
-      globalBg: '#F5F1EB',
+      globalBg: '#1F1526',
       globalBgImage: '',
       showEditTools: true,
       trackerMonth: 'January 2027',
@@ -385,10 +452,10 @@
     function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null, fontColor = '#EDE6F2' }) {
       return (
         <div
-          className={`relative rounded-md p-5 shadow-lg ${className}`}
+          className={`relative rounded-lg p-5 romantasy-glow ${className}`}
           style={{
-            background: 'linear-gradient(160deg, rgba(27,21,36,0.95) 0%, rgba(20,16,28,0.95) 100%)',
-            border: '1px solid #C9A96E',
+            background: 'linear-gradient(160deg, rgba(35,23,46,0.92) 0%, rgba(20,13,28,0.95) 100%)',
+            border: '1px solid rgba(226,194,133,0.78)',
             boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
             color: fontColor,
           }}
@@ -1220,7 +1287,7 @@
                       setDragChIdx(null);
                     }}
                     onClick={() => openTab(ch.id)}
-                    className={`text-center rounded-t-[140px] rounded-b-md border border-[#C9A96E]/80 px-4 pt-10 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
+                    className={`text-center romantasy-arch border border-[#E2C285]/80 px-4 pt-11 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
                     style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)', color: cardFontColor }}
                   >
                     <span className="text-[9px] uppercase tracking-[0.18em] text-[#C9A96E] font-sans">{ch.badge || 'Open'}</span>
@@ -1332,6 +1399,283 @@
       );
     }
 
+
+    /* ---------------- ROMANTASY BOOK / READING HUB ---------------- */
+    const BOOK_EMBLEMS = {
+      foundations: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(226,194,133,0.4)" strokeWidth="0.9" strokeDasharray="2 3" />
+          <path d="M40 12 L42 18 L48 20 L42 22 L40 28 L38 22 L32 20 L38 18 Z" fill="#E2C285" />
+          <path d="M18 52 C26 48, 34 49, 40 53 C46 49, 54 48, 62 52 L60 35 C53 31, 46 32, 40 36 C34 32, 27 31, 20 35 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
+          <line x1="40" y1="36" x2="40" y2="53" stroke="#7A2032" strokeWidth="1.2" />
+          <path d="M23 40 H35 M23 44 H34 M45 40 H57 M46 44 H57" stroke="#8C6D53" strokeWidth="0.8" />
+        </svg>
+      ),
+      worldbuilding: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <path d="M46 16 A10 10 0 1 0 46 34 A7.5 7.5 0 1 1 46 16 Z" fill="#E2C285" />
+          <path d="M14 54 L28 32 L40 50 L50 36 L66 54 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
+          <path d="M22 54 L28 45 L34 54 Z M44 54 L50 45 L56 54 Z" fill="#2B1B30" />
+          <circle cx="24" cy="24" r="1.4" fill="#E2C285" />
+          <circle cx="58" cy="26" r="1.2" fill="#E2C285" />
+        </svg>
+      ),
+      magic: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <path d="M40 16 L50 34 L46 58 L34 58 L30 34 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.2" />
+          <path d="M40 16 L40 58 M30 34 L40 38 L50 34" stroke="#F4ECE1" strokeWidth="0.9" opacity="0.7" />
+          <path d="M22 40 L28 46 L26 58 L20 58 L18 46 Z" fill="#5A2238" stroke="#E2C285" strokeWidth="0.9" />
+          <path d="M58 40 L62 46 L60 58 L54 58 L52 46 Z" fill="#5A2238" stroke="#E2C285" strokeWidth="0.9" />
+          <path d="M24 22 L25.5 26 L29.5 27.5 L25.5 29 L24 33 L22.5 29 L18.5 27.5 L22.5 26 Z" fill="#E2C285" />
+        </svg>
+      ),
+      characters: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <circle cx="29" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" />
+          <path d="M18 58 C18 47, 40 47, 40 58" fill="#8A2844" stroke="#E2C285" strokeWidth="1" />
+          <circle cx="51" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" />
+          <path d="M40 58 C40 47, 62 47, 62 58" fill="#3D2442" stroke="#E2C285" strokeWidth="1" />
+          <path d="M40 16 L41.5 20 L45.5 21.5 L41.5 23 L40 27 L38.5 23 L34.5 21.5 L38.5 20 Z" fill="#E2C285" />
+        </svg>
+      ),
+      romance: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <path d="M40 56 C24 44, 18 33, 25 25 C31 19, 38 24, 40 29 C42 24, 49 19, 55 25 C62 33, 56 44, 40 56 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.6" />
+          <path d="M40 15 L40 10 M24 18 L20 14 M56 18 L60 14 M16 36 L11 36 M64 36 L69 36" stroke="#E2C285" strokeWidth="1" opacity="0.8" />
+        </svg>
+      ),
+      plot: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <path d="M22 58 L54 24 M54 24 L58 20 M25 46 L34 55" stroke="#E2C285" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M58 58 L26 24 M26 24 L22 20 M55 46 L46 55" stroke="#F4ECE1" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M40 13 L41.5 17 L45.5 18.5 L41.5 20 L40 24 L38.5 20 L34.5 18.5 L38.5 17 Z" fill="#E2C285" />
+        </svg>
+      ),
+      revision: (
+        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
+          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
+          <rect x="30" y="46" width="20" height="14" rx="2" fill="#E2C285" stroke="#1F1224" strokeWidth="1" />
+          <path d="M36 46 C40 34, 48 22, 60 16 C56 28, 48 39, 41 46 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
+          <circle cx="24" cy="28" r="1.5" fill="#E2C285" />
+          <path d="M22 40 L23.2 43 L26.2 44.2 L23.2 45.4 L22 48.4 L20.8 45.4 L17.8 44.2 L20.8 43 Z" fill="#E2C285" />
+        </svg>
+      ),
+    };
+
+    const BOOK_CATEGORIES = [
+      {
+        id: 'foundations',
+        title: 'Story Foundations',
+        items: ['Ideas & Inspiration', 'Themes & Genre', 'Working Title', 'Target Audience'],
+      },
+      {
+        id: 'worldbuilding',
+        title: 'Worldbuilding',
+        items: ['Worlds & Regions', 'Maps & Borders', 'Places & Cultures', 'Peoples & Societies'],
+      },
+      {
+        id: 'magic',
+        title: 'Magic & Lore',
+        items: ['Magic Systems', 'Rules & Limitations', 'Legends & History', 'Myths & Religions'],
+      },
+      {
+        id: 'characters',
+        title: 'Characters',
+        items: ['Main & Supporting', 'Goals & Motivations', 'Relationships', 'Character Arcs'],
+      },
+      {
+        id: 'romance',
+        title: 'Romance Arc',
+        items: ['The Central Pair', 'Dynamics & Tension', 'Key Moments', 'Emotional Arc'],
+      },
+      {
+        id: 'plot',
+        title: 'Plot & Scenes',
+        items: ['Outline & Timeline', 'Scene Planning', 'Conflicts & Stakes', 'Pacing & Turning Points'],
+      },
+      {
+        id: 'revision',
+        title: 'Revision & Finishing',
+        items: ['Big Picture Review', 'Strengths & Growth Areas', 'Readiness Checklist', 'Next Steps'],
+      },
+    ];
+
+    function BooksHubView({ data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
+      const [activeCatId, setActiveCatId] = useState(null);
+      const [newItemText, setNewItemText] = useState('');
+      const bookNotes = data.bookNotes || {};
+      const activeCat = BOOK_CATEGORIES.find((c) => c.id === activeCatId);
+
+      const updateBookNote = (catId, subItem, val) => {
+        const key = `${catId}::${subItem}`;
+        setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [key]: val } }));
+      };
+
+      const list = data.tabChecklists?.['books'] || [];
+      const addItem = (e) => {
+        e.preventDefault();
+        if (!newItemText.trim()) return;
+        setData((p) => ({
+          ...p,
+          tabChecklists: { ...(p.tabChecklists || {}), books: [{ id: 'i' + Date.now(), text: newItemText.trim(), done: false }, ...list] },
+        }));
+        setNewItemText('');
+      };
+      const toggleItem = (id) => setData((p) => ({
+        ...p,
+        tabChecklists: { ...(p.tabChecklists || {}), books: list.map((it) => (it.id === id ? { ...it, done: !it.done } : it)) },
+      }));
+      const deleteItem = (id) => setData((p) => ({
+        ...p,
+        tabChecklists: { ...(p.tabChecklists || {}), books: list.filter((it) => it.id !== id) },
+      }));
+
+      return (
+        <div className="space-y-6 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/40 pb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="text-2xl">📚</span>
+              <div>
+                <h2 className="font-serif-editorial italic text-3xl" style={{ color: pageFontColor }}>Books & Story Sanctum</h2>
+                <p className="text-xs opacity-80" style={{ color: pageFontColor }}>Reading shelf, TBR, plus all 7 romantasy story & book-note categories.</p>
+              </div>
+            </div>
+            <button type="button" onClick={goHome} className="px-3 py-1.5 rounded border border-[#E2C285] bg-[#FBF9F6] text-xs text-[#231F1D]">
+              ← Back to Home
+            </button>
+          </div>
+
+          <HeadersBlock
+            tabId="books"
+            headers={data.tabHeaders?.['books'] || []}
+            onChange={headerHandler}
+            showEditTools={showEditTools}
+            pageFontColor={pageFontColor}
+            cardFontColor={cardFontColor}
+          />
+
+          {/* 7 Illustrated Romantasy Book Category Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {BOOK_CATEGORIES.map((cat) => {
+              const isSelected = activeCatId === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCatId(isSelected ? null : cat.id)}
+                  className={`relative text-center rounded-xl p-4 transition duration-200 flex flex-col items-center romantasy-glow hover:-translate-y-1 ${
+                    isSelected ? 'ring-2 ring-[#E2C285]' : ''
+                  }`}
+                  style={{
+                    background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)',
+                    border: '1px solid rgba(226,194,133,0.75)',
+                    color: cardFontColor,
+                  }}
+                >
+                  <span className="absolute top-2 left-2 text-[#8A2844] text-xs opacity-80">❦</span>
+                  <span className="absolute top-2 right-2 text-[#8A2844] text-xs opacity-80">❦</span>
+                  <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
+                  <h3 className="font-cinzel text-sm tracking-[0.12em] uppercase text-[#FAF6FC] font-semibold">
+                    {cat.title}
+                  </h3>
+                  <div className="romantasy-divider w-full">✦</div>
+                  <ul className="space-y-1 text-[11px] uppercase tracking-[0.08em] opacity-85">
+                    {cat.items.map((sub) => (
+                      <li key={sub}>{sub}</li>
+                    ))}
+                  </ul>
+                  <span className="mt-3 text-[10px] text-[#E2C285] tracking-wider uppercase">
+                    {isSelected ? '▲ Close Notes' : '✎ Tap to Open Notes'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Open Notes Panel for Selected Category */}
+          {activeCat && (
+            <GrimoireBox
+              title={`${activeCat.title} — Notes & Details`}
+              subtitle="Everything saves automatically to your device"
+              fontColor={cardFontColor}
+              rightSlot={
+                <button type="button" onClick={() => setActiveCatId(null)} className="px-2.5 py-1 rounded bg-[#7A2032] text-white text-[11px]">
+                  Close
+                </button>
+              }
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {activeCat.items.map((sub) => {
+                  const key = `${activeCat.id}::${sub}`;
+                  return (
+                    <div key={sub} className="space-y-1">
+                      <label className="block text-[11px] uppercase tracking-wider text-[#E2C285] font-semibold">
+                        ✦ {sub}
+                      </label>
+                      <textarea
+                        value={bookNotes[key] || ''}
+                        onChange={(e) => updateBookNote(activeCat.id, sub, e.target.value)}
+                        rows={4}
+                        placeholder={`Write your ${sub.toLowerCase()} notes here…`}
+                        className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs focus:outline-none focus:border-[#E2C285]"
+                        style={{ color: cardFontColor }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </GrimoireBox>
+          )}
+
+          {/* Reading List / TBR Checklist */}
+          <GrimoireBox title="Reading List / TBR Checklist" fontColor={cardFontColor}>
+            <ul className="space-y-2.5 mb-3">
+              {list.length === 0 && <li className="text-xs opacity-70 italic">No books added yet — add your first title below.</li>}
+              {list.map((it) => (
+                <li key={it.id} className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
+                    <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
+                  </div>
+                  {showEditTools && (
+                    <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {showEditTools && (
+              <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
+                <input
+                  type="text"
+                  value={newItemText}
+                  onChange={(e) => setNewItemText(e.target.value)}
+                  placeholder="Add a book title or author…"
+                  className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs"
+                  style={{ color: cardFontColor }}
+                />
+                <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#E2C285]/60 text-xs text-white">Add</button>
+              </form>
+            )}
+          </GrimoireBox>
+
+          <PhotoGallery
+            tabId="books"
+            title="Book Covers, Fan Art & Reading Photos"
+            photos={data.tabPhotos?.['books'] || []}
+            cardFontColor={cardFontColor}
+            showEditTools={showEditTools}
+            {...photoHandlers}
+          />
+        </div>
+      );
+    }
+
     function App() {
       const [data, setData] = useState(loadData);
       const [activeTab, setActiveTab] = useState('home');
@@ -1341,7 +1685,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }, [data]);
 
-      const globalBg = data.globalBg || '#F5F1EB';
+      const globalBg = data.globalBg || '#1F1526';
       const globalBgImage = data.globalBgImage || '';
       const showEditTools = typeof data.showEditTools === 'boolean' ? data.showEditTools : true;
       const darkPage = isDarkColor(globalBg) || !!globalBgImage;
@@ -1410,7 +1754,8 @@
             backgroundAttachment: 'fixed',
           }}
         >
-          <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
+          <div className="romantasy-starfield" aria-hidden="true" />
+          <header className="relative z-10 bg-[#181020]/95 border-b border-[#E2C285]/70 px-2 pt-2 pb-1.5 font-sans shadow-lg">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
                 <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-9 gap-1">
@@ -1531,7 +1876,7 @@
             </div>
           </header>
 
-          <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
+          <main className="relative z-10 flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
             {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
             {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} headerHandler={headerHandler} pageFontColor={pageFontColor} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
             {activeTab === 'studio' && (
@@ -1544,7 +1889,8 @@
                 showEditTools={showEditTools}
               />
             )}
-            {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && (
+            {activeTab === 'books' && <BooksHubView data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
+            {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && activeTab !== 'books' && (
               <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />
             )}
           </main>
