@@ -366,22 +366,47 @@
       );
     }
 
-    /* ---------------- PHOTO 5: PLANNER COVER (FIRST SCREEN) ---------------- */
+    /* ---------------- PHOTO 5: PLANNER COVER (REMOVE + EDIT PHOTO) ---------------- */
     function CoverView({ data, setData, onOpenPlanner }) {
       const fileRef = useRef(null);
+      const [showCoverEdit, setShowCoverEdit] = useState(false);
+      const posY = data.coverPosY ?? 50;
+      const zoom = data.coverZoom ?? 100;
+      const dim = data.coverDim ?? 25;
+      const coverTitle = data.coverTitle ?? '2027';
+      const coverSubtitle = data.coverSubtitle ?? 'The Obsidian Grimoire';
+
       const handlePick = async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
         const src = await compressImageFile(f, 1200, 0.8);
         setData((p) => ({ ...p, coverImage: src }));
+        e.target.value = '';
+      };
+
+      const removeCover = () => {
+        setData((p) => ({ ...p, coverImage: '', coverPosY: 50, coverZoom: 100, coverDim: 25 }));
+        setShowCoverEdit(false);
       };
 
       return (
-        <div className="min-h-[82vh] flex flex-col items-center justify-center p-4">
+        <div className="min-h-[82vh] flex flex-col items-center justify-center p-4 gap-3">
           <div className="relative w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#E2C285] shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
             style={{ background: 'linear-gradient(180deg, #100918 0%, #1B1026 50%, #0D0712 100%)', minHeight: '560px' }}>
             {data.coverImage ? (
-              <img src={data.coverImage} alt="Planner Cover" className="w-full h-[560px] object-cover block" />
+              <div className="relative w-full h-[560px] overflow-hidden">
+                <img
+                  src={data.coverImage}
+                  alt="Planner Cover"
+                  className="w-full h-full object-cover block transition-transform duration-150"
+                  style={{ objectPosition: `50% ${posY}%`, transform: `scale(${zoom / 100})` }}
+                />
+                <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: `rgba(12,6,18,${dim / 100})` }} />
+                <div className="absolute inset-x-0 top-10 text-center pointer-events-none px-4">
+                  {coverTitle && <h1 className="font-cinzel text-3xl tracking-[0.22em] text-[#F7EFE6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">{coverTitle}</h1>}
+                  {coverSubtitle && <p className="font-greatvibes text-2xl text-[#E2C285] mt-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">{coverSubtitle}</p>}
+                </div>
+              </div>
             ) : (
               <div className="w-full h-[560px] flex flex-col items-center justify-between p-8 text-center relative">
                 <div className="text-[#E2C285] tracking-[0.4em] text-xs opacity-80">✦ ☾ ✦</div>
@@ -389,7 +414,6 @@
                   <svg viewBox="0 0 220 220" className="w-56 h-56 drop-shadow-[0_0_24px_rgba(200,182,226,0.45)]">
                     <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(226,194,133,0.45)" strokeWidth="1" strokeDasharray="3 5" />
                     <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(200,182,226,0.35)" strokeWidth="0.8" />
-                    <circle cx="110" cy="110" r="56" fill="radial-gradient(#FAF6FC, #9F8DA8)" />
                     <defs>
                       <radialGradient id="fullMoonG" cx="40%" cy="35%" r="65%">
                         <stop offset="0%" stopColor="#FFF8EE" />
@@ -406,25 +430,65 @@
                   </svg>
                 </div>
                 <div>
-                  <h1 className="font-cinzel text-2xl tracking-[0.2em] text-[#F7EFE6]">2027</h1>
-                  <p className="font-greatvibes text-2xl text-[#E2C285] mt-1">The Obsidian Grimoire</p>
+                  <h1 className="font-cinzel text-2xl tracking-[0.2em] text-[#F7EFE6]">{coverTitle}</h1>
+                  <p className="font-greatvibes text-2xl text-[#E2C285] mt-1">{coverSubtitle}</p>
                 </div>
                 <div className="text-[#E2C285] text-xs tracking-[0.35em]">✦ ──── ☾ ──── ✦</div>
               </div>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col gap-2">
+            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col gap-2">
               <button type="button" onClick={onOpenPlanner}
                 className="w-full py-3 rounded-full bg-[#8A2844] border border-[#E2C285] text-[#FAF6FC] font-cinzel tracking-[0.2em] text-sm uppercase shadow-lg active:scale-95 transition">
                 Open My 2027 Planner →
               </button>
-              <button type="button" onClick={() => fileRef.current?.click()}
-                className="w-full py-1.5 rounded-full bg-black/60 border border-[#E2C285]/60 text-[#E2C285] font-sans text-[11px]">
-                📷 {data.coverImage ? 'Change Cover Photo' : 'Set Your Saved Cover Photo'}
-              </button>
+              <div className="flex gap-1.5 font-sans">
+                <button type="button" onClick={() => fileRef.current?.click()}
+                  className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E2C285]/60 text-[#E2C285] text-[11px]">
+                  📷 {data.coverImage ? 'Replace' : 'Add Cover'}
+                </button>
+                <button type="button" onClick={() => setShowCoverEdit((v) => !v)}
+                  className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#C8B6E2]/60 text-[#F7EFE6] text-[11px]">
+                  ✎ {showCoverEdit ? 'Done' : 'Edit Cover'}
+                </button>
+                {data.coverImage && (
+                  <button type="button" onClick={removeCover}
+                    className="px-3 py-1.5 rounded-full bg-[#8A2844]/90 border border-[#E2C285]/60 text-white text-[11px]">
+                    🗑 Remove
+                  </button>
+                )}
+              </div>
               <input ref={fileRef} type="file" accept="image/*" onChange={handlePick} className="hidden" />
             </div>
           </div>
+
+          {showCoverEdit && (
+            <div className="w-full max-w-md rounded-xl p-4 bg-[#140E1D] border border-[#E2C285]/70 font-sans text-xs space-y-2.5 shadow-xl">
+              <div className="font-cinzel text-[#E2C285] tracking-widest uppercase text-[11px]">Edit Cover Details</div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" value={coverTitle} onChange={(e) => setData((p) => ({ ...p, coverTitle: e.target.value }))}
+                  placeholder="Cover Title" className="bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+                <input type="text" value={coverSubtitle} onChange={(e) => setData((p) => ({ ...p, coverSubtitle: e.target.value }))}
+                  placeholder="Subtitle" className="bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              </div>
+              {data.coverImage && (
+                <div className="space-y-2 pt-1">
+                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
+                    <span>Zoom ({zoom}%)</span>
+                    <input type="range" min="100" max="180" value={zoom} onChange={(e) => setData((p) => ({ ...p, coverZoom: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
+                    <span>Position</span>
+                    <input type="range" min="0" max="100" value={posY} onChange={(e) => setData((p) => ({ ...p, coverPosY: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
+                    <span>Overlay Dim</span>
+                    <input type="range" min="0" max="70" value={dim} onChange={(e) => setData((p) => ({ ...p, coverDim: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       );
     }
@@ -902,6 +966,336 @@
       );
     }
 
+
+    /* ---------------- GLOBAL EDITING BUTTON & DRAWER (TOP OF EVERY PAGE) ---------------- */
+    const THEME_PRESETS = [
+      { id: 'velvet', label: 'Velvet Dusk', bg: '#1F1526', font: 'cormorant', text: '#F7EFE6' },
+      { id: 'obsidian', label: 'Obsidian', bg: '#140F1C', font: 'cinzel', text: '#E2C285' },
+      { id: 'rose', label: 'Rose Velvet', bg: '#2D1724', font: 'greatvibes', text: '#F7EFE6' },
+      { id: 'night', label: 'Night Court', bg: '#19222C', font: 'playfair', text: '#E8DFEE' },
+      { id: 'moss', label: 'Faerie Moss', bg: '#1B2621', font: 'cormorant', text: '#F7EFE6' },
+      { id: 'parchment', label: 'Parchment', bg: '#F6EFE8', font: 'playfair', text: '#231F1D' },
+    ];
+
+    function GlobalEditBar({ activeTab, data, setData }) {
+      const [open, setOpen] = useState(false);
+      const [tool, setTool] = useState('themes'); // themes | colors | fonts | stickers | pencil | text2pencil | photos | textbox | shapes
+      const [inkColor, setInkColor] = useState('#E2C285');
+      const [inkSize, setInkSize] = useState(3);
+      const [isEraser, setIsEraser] = useState(false);
+      const [scribbleText, setScribbleText] = useState('');
+      const canvasRef = useRef(null);
+      const drawingRef = useRef(false);
+      const photoRef = useRef(null);
+
+      // Load saved Apple Pencil drawing for this page when opened
+      useEffect(() => {
+        if (!open || tool !== 'pencil' || !canvasRef.current) return;
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        const saved = data.pageSketches?.[activeTab];
+        if (saved) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0);
+          img.src = saved;
+        }
+      }, [open, tool, activeTab]);
+
+      const getPt = (e) => {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return {
+          x: (t.clientX - rect.left) * (canvasRef.current.width / rect.width),
+          y: (t.clientY - rect.top) * (canvasRef.current.height / rect.height),
+        };
+      };
+      const startInk = (e) => {
+        e.preventDefault();
+        drawingRef.current = true;
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = isEraser ? inkSize * 4 : inkSize;
+      };
+      const moveInk = (e) => {
+        if (!drawingRef.current) return;
+        e.preventDefault();
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+      const endInk = () => {
+        if (!drawingRef.current) return;
+        drawingRef.current = false;
+        const url = canvasRef.current.toDataURL('image/png');
+        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: url } }));
+      };
+      const clearInk = () => {
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: '' } }));
+      };
+
+      const addOverlayItem = (item) => {
+        setData((p) => ({
+          ...p,
+          pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: [...(p.pageOverlays?.[activeTab] || []), item] },
+        }));
+      };
+
+      const handlePhotoPick = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 800, 0.78);
+        addOverlayItem({ id: 'ov-' + Date.now(), kind: 'image', src, x: 40, y: 120, w: 180 });
+        e.target.value = '';
+      };
+
+      const insertScribbleToNotes = () => {
+        if (!scribbleText.trim()) return;
+        const existing = data.tabNotes?.[activeTab] || '';
+        setData((p) => ({
+          ...p,
+          tabNotes: { ...(p.tabNotes || {}), [activeTab]: existing ? existing + '\n' + scribbleText.trim() : scribbleText.trim() },
+        }));
+        setScribbleText('');
+      };
+
+      return (
+        <div className="mb-3 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border shadow-md transition ${
+                open ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#181020]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2A1B36]'
+              }`}
+            >
+              {open ? '✕ Close Edit' : '✎ Edit Page'}
+            </button>
+            <div className="text-[10px] tracking-[0.18em] uppercase text-[#C8B6E2]/80">
+              {activeTab.replace('-', ' ')}
+            </div>
+          </div>
+
+          {open && (
+            <div className="mt-2 rounded-xl p-3 bg-[#140E1D]/95 border border-[#E2C285]/70 shadow-2xl space-y-2.5 text-xs">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {[
+                  { id: 'themes', label: '✨ Themes' },
+                  { id: 'colors', label: '🎨 Colors' },
+                  { id: 'fonts', label: 'Aa Fonts' },
+                  { id: 'stickers', label: '🌙 Stickers' },
+                  { id: 'pencil', label: '✏️ Apple Pencil' },
+                  { id: 'text2pencil', label: '🪄 Pencil→Text' },
+                  { id: 'photos', label: '📷 Pictures' },
+                  { id: 'textbox', label: '▭ Text Box' },
+                  { id: 'shapes', label: '◇ Shapes' },
+                ].map((t) => (
+                  <button key={t.id} type="button" onClick={() => setTool(t.id)}
+                    className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] ${tool === t.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {tool === 'themes' && (
+                <div className="flex flex-wrap gap-2">
+                  {THEME_PRESETS.map((th) => (
+                    <button key={th.id} type="button"
+                      onClick={() => setData((p) => ({ ...p, globalBg: th.bg, globalFont: th.font, globalFontColor: th.text }))}
+                      className="px-3 py-1.5 rounded-lg border border-[#E2C285]/50 flex items-center gap-2 text-[#F7EFE6]"
+                      style={{ backgroundColor: th.bg }}>
+                      <span className="w-3 h-3 rounded-full border border-white/40" style={{ backgroundColor: th.text }} />
+                      <span className="text-[11px]">{th.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'colors' && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[#C8B6E2]">Background:</span>
+                    {BG_PRESETS.map((c) => (
+                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalBg: c.hex }))}
+                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
+                    ))}
+                    <input type="color" value={data.globalBg || '#1F1526'} onChange={(e) => setData((p) => ({ ...p, globalBg: e.target.value }))} className="w-6 h-6 bg-transparent cursor-pointer" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[#C8B6E2]">Text:</span>
+                    {FONT_COLOR_PRESETS.map((c) => (
+                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalFontColor: c.hex }))}
+                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
+                    ))}
+                    <input type="color" value={data.globalFontColor || '#F7EFE6'} onChange={(e) => setData((p) => ({ ...p, globalFontColor: e.target.value }))} className="w-6 h-6 bg-transparent cursor-pointer" />
+                  </div>
+                </div>
+              )}
+
+              {tool === 'fonts' && (
+                <div className="flex flex-wrap gap-2">
+                  {FONT_OPTIONS.map((f) => (
+                    <button key={f.id} type="button" onClick={() => setData((p) => ({ ...p, globalFont: f.id }))}
+                      className={`px-3 py-1 rounded border text-xs ${data.globalFont === f.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}
+                      style={{ fontFamily: f.css }}>
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'stickers' && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {[...MYSTICAL_STICKERS, ...OBSIDIAN_STICKERS].map((s) => (
+                    <button key={s.id} type="button"
+                      onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: s.badge ? 'badge' : 'emoji', text: s.badge || s.char, x: 50, y: 120, size: s.badge ? 13 : 42 })}
+                      className="shrink-0 px-2 py-1 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-[#F7EFE6] text-[11px] flex items-center gap-1">
+                      {s.char && <span>{s.char}</span>}
+                      <span>{s.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'pencil' && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {['#E2C285', '#F7EFE6', '#C8B6E2', '#E0B7B7', '#8A2844', '#6EE7B7'].map((c) => (
+                      <button key={c} type="button" onClick={() => { setInkColor(c); setIsEraser(false); }}
+                        className={`w-5 h-5 rounded-full border ${!isEraser && inkColor === c ? 'border-white scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
+                    ))}
+                    <input type="range" min="1" max="12" value={inkSize} onChange={(e) => setInkSize(Number(e.target.value))} className="w-20 accent-[#E2C285]" />
+                    <button type="button" onClick={() => setIsEraser((v) => !v)} className={`px-2 py-0.5 rounded border text-[11px] ${isEraser ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364]'}`}>Eraser</button>
+                    <button type="button" onClick={clearInk} className="px-2 py-0.5 rounded bg-[#1F1526] border border-[#8A2844] text-[#F2B8C2] text-[11px]">Clear</button>
+                  </div>
+                  <canvas
+                    ref={canvasRef}
+                    width={800}
+                    height={220}
+                    onMouseDown={startInk} onMouseMove={moveInk} onMouseUp={endInk} onMouseLeave={endInk}
+                    onTouchStart={startInk} onTouchMove={moveInk} onTouchEnd={endInk}
+                    className="w-full h-44 rounded-lg border border-[#E2C285]/60 bg-[#0D0914] touch-none cursor-crosshair"
+                  />
+                </div>
+              )}
+
+              {tool === 'text2pencil' && (
+                <div className="space-y-2">
+                  <p className="text-[11px] text-[#C8B6E2]">Write inside the box below with your <strong>Apple Pencil</strong> — iPad/iOS Scribble automatically converts your handwriting into typed text:</p>
+                  <textarea
+                    rows={3}
+                    value={scribbleText}
+                    onChange={(e) => setScribbleText(e.target.value)}
+                    placeholder="Write here with Apple Pencil…"
+                    className="w-full bg-[#0D0914] border border-[#E2C285]/60 rounded-lg p-2.5 text-sm text-[#F7EFE6] focus:outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <button type="button" onClick={insertScribbleToNotes} className="px-3 py-1 rounded bg-[#8A2844] border border-[#E2C285] text-white text-[11px]">
+                      Save to Page Notes
+                    </button>
+                    <button type="button" onClick={() => { if (scribbleText.trim()) { addOverlayItem({ id: 'ov-' + Date.now(), kind: 'textbox', text: scribbleText.trim(), x: 40, y: 120, w: 220 }); setScribbleText(''); } }}
+                      className="px-3 py-1 rounded bg-[#1F1526] border border-[#E2C285] text-[#E2C285] text-[11px]">
+                      Pin as Floating Text Box
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {tool === 'photos' && (
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => photoRef.current?.click()} className="px-3.5 py-1.5 rounded-full bg-[#E2C285] text-[#1B1524] font-semibold">
+                    📷 Add Picture to This Page
+                  </button>
+                  <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
+                </div>
+              )}
+
+              {tool === 'textbox' && (
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'textbox', text: 'Tap to edit text…', x: 50, y: 130, w: 220 })}
+                    className="px-3.5 py-1.5 rounded-full bg-[#8A2844] border border-[#E2C285] text-white">
+                    + Insert Floating Text Box
+                  </button>
+                </div>
+              )}
+
+              {tool === 'shapes' && (
+                <div className="flex flex-wrap gap-2">
+                  {SHAPE_PRESETS.map((sh) => (
+                    <button key={sh.id} type="button"
+                      onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'shape', shape: sh.id, x: 60, y: 130, w: 120, h: 120 })}
+                      className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-[#F7EFE6]">
+                      + {sh.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PageOverlays({ activeTab, data, setData }) {
+      const items = data.pageOverlays?.[activeTab] || [];
+      const [drag, setDrag] = useState(null);
+      if (!items.length) return null;
+
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it) },
+      }));
+      const del = (id) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id) },
+      }));
+
+      const onDown = (e, it) => {
+        e.stopPropagation();
+        const pt = e.touches ? e.touches[0] : e;
+        setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+      };
+      const onMove = (e) => {
+        if (!drag) return;
+        const pt = e.touches ? e.touches[0] : e;
+        upd(drag.id, { x: Math.max(0, drag.ox + pt.clientX - drag.sx), y: Math.max(0, drag.oy + pt.clientY - drag.sy) });
+      };
+
+      return (
+        <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
+          {items.map((it) => (
+            <div key={it.id} onMouseDown={(e) => onDown(e, it)} onTouchStart={(e) => onDown(e, it)}
+              className="pointer-events-auto absolute group" style={{ left: it.x, top: it.y, cursor: 'grab' }}>
+              <button type="button" onClick={() => del(it.id)}
+                className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-80 hover:opacity-100">✕</button>
+              {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
+              {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
+              {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
+              {it.kind === 'textbox' && (
+                <textarea value={it.text} onChange={(e) => upd(it.id, { text: e.target.value })}
+                  className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
+              )}
+              {it.kind === 'shape' && (
+                <div style={{
+                  width: it.w || 110, height: it.h || 110, backgroundColor: 'rgba(138,40,68,0.45)', border: '2px solid #E2C285',
+                  borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
+                  transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
+                }} />
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
     function App() {
       const [data, setData] = useState(loadData);
       const [activeTab, setActiveTab] = useState('cover'); // Opens straight to the Planner Cover!
@@ -914,11 +1308,13 @@
       const currentTab = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
 
       return (
-        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', fontFamily: activeFontCss }}>
+        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss }}>
           <div className="romantasy-starfield" aria-hidden="true" />
 
           {/* Main Workspace */}
+          <PageOverlays activeTab={activeTab} data={data} setData={setData} />
           <main className="relative z-10 flex-1 p-3 md:p-6 pr-11 max-w-[1300px] mx-auto w-full">
+            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} />
             {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
             {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
