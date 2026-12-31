@@ -1098,7 +1098,123 @@
       { id: 'parchment', label: 'Parchment', bg: '#F6EFE8', font: 'playfair', text: '#231F1D' },
     ];
 
-    function GlobalEditBar({ activeTab, data, setData, open, setOpen }) {
+
+    /* ---------------- CROSS-DEVICE SYNC (iPHONE ↔ iPAD) ---------------- */
+    function SyncModal({ open, onClose, data, setData }) {
+      const [status, setStatus] = useState('');
+      const [syncCode, setSyncCode] = useState('');
+      const fileRef = useRef(null);
+
+      if (!open) return null;
+
+      const exportToFile = () => {
+        try {
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `2027-grimoire-sync-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setStatus('Saved! Save that file to iCloud Drive, then open it on your iPad.');
+        } catch (err) {
+          setStatus('Export failed: ' + err.message);
+        }
+      };
+
+      const importFromFile = (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid file');
+            setData((prev) => ({ ...prev, ...parsed }));
+            setStatus('Synced! All your notes, stickers, photos & calendar data are loaded.');
+          } catch (err) {
+            setStatus('Could not read that sync file. Make sure it is a .json backup.');
+          }
+        };
+        reader.readAsText(f);
+        e.target.value = '';
+      };
+
+      const copySyncCode = async () => {
+        try {
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+          await navigator.clipboard.writeText(encoded);
+          setStatus('Sync code copied! Paste it into Messages or Notes to send to your iPad.');
+        } catch (err) {
+          setStatus('Too much photo data for a text code—use "Save Sync File to iCloud" instead.');
+        }
+      };
+
+      const applySyncCode = () => {
+        if (!syncCode.trim()) return;
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(syncCode.trim()))));
+          setData((prev) => ({ ...prev, ...decoded }));
+          setSyncCode('');
+          setStatus('Synced from code!');
+        } catch (err) {
+          setStatus('Invalid sync code. Double-check you copied the whole thing.');
+        }
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm font-sans" onClick={onClose}>
+          <div className="w-full max-w-md rounded-2xl p-5 bg-[#140E1D] border-2 border-[#E2C285] shadow-2xl space-y-4 text-xs text-[#F7EFE6]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[#E2C285]/30 pb-2.5">
+              <div>
+                <h3 className="font-cinzel text-base text-[#E2C285] tracking-[0.14em] uppercase">☁️ Sync iPhone ↔ iPad</h3>
+                <p className="text-[11px] text-[#C8B6E2]">Move your entire 2027 planner between devices via iCloud Drive.</p>
+              </div>
+              <button type="button" onClick={onClose} className="w-7 h-7 rounded-full bg-[#8A2844] border border-[#E2C285] text-white">✕</button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="p-3 rounded-xl bg-[#1F1526] border border-[#524364] space-y-2">
+                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">1. Save to iCloud Drive (Best for Photos)</div>
+                <p className="text-[11px] text-[#C8B6E2]">Exports your notes, calendar, stickers, Apple Pencil drawings & photos into one file.</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={exportToFile} className="flex-1 py-2 rounded-full bg-[#8A2844] border border-[#E2C285] text-white font-semibold">
+                    ⬆ Save Sync File
+                  </button>
+                  <button type="button" onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-full bg-[#2A1B36] border border-[#E2C285] text-[#E2C285] font-semibold">
+                    ⬇ Load Sync File
+                  </button>
+                  <input ref={fileRef} type="file" accept="application/json,.json" onChange={importFromFile} className="hidden" />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#1F1526] border border-[#524364] space-y-2">
+                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">2. Quick Sync Code (Notes/Text Only)</div>
+                <button type="button" onClick={copySyncCode} className="w-full py-1.5 rounded-full bg-[#2A1B36] border border-[#C8B6E2]/50 text-[#F7EFE6]">
+                  📋 Copy Sync Code
+                </button>
+                <div className="flex gap-1.5">
+                  <input type="text" value={syncCode} onChange={(e) => setSyncCode(e.target.value)}
+                    placeholder="Paste sync code here…"
+                    className="flex-1 bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[11px] text-[#F7EFE6]" />
+                  <button type="button" onClick={applySyncCode} className="px-3 py-1.5 rounded bg-[#E2C285] text-[#140E1D] font-semibold">Apply</button>
+                </div>
+              </div>
+            </div>
+
+            {status && (
+              <div className="p-2.5 rounded-lg bg-[#2A1B36] border border-[#E2C285]/60 text-[#E2C285] text-[11px] text-center">
+                {status}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function GlobalEditBar({ activeTab, data, setData, open, setOpen, onOpenSync }) {
       const [tool, setTool] = useState('themes'); // themes | colors | fonts | stickers | pencil | text2pencil | photos | textbox | shapes
       const [inkColor, setInkColor] = useState('#E2C285');
       const [inkSize, setInkSize] = useState(3);
@@ -1190,15 +1306,24 @@
       return (
         <div className="mb-3 font-sans">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border shadow-md transition ${
-                open ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#181020]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2A1B36]'
-              }`}
-            >
-              {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border shadow-md transition ${
+                  open ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#181020]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2A1B36]'
+                }`}
+              >
+                {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
+              </button>
+              <button
+                type="button"
+                onClick={onOpenSync}
+                className="px-3 py-1.5 rounded-full text-xs font-cinzel tracking-[0.1em] uppercase border shadow-md bg-[#181020]/90 border-[#C8B6E2]/60 text-[#C8B6E2] hover:bg-[#2A1B36] hover:text-[#E2C285] transition"
+              >
+                ☁ Sync
+              </button>
+            </div>
             <div className="text-[10px] tracking-[0.18em] uppercase text-[#C8B6E2]/80">
               {activeTab.replace('-', ' ')}
             </div>
@@ -1448,6 +1573,7 @@
       const [data, setData] = useState(loadData);
       const [activeTab, setActiveTab] = useState('cover'); // Opens straight to the Planner Cover!
       const [markupOpen, setMarkupOpen] = useState(false);
+      const [syncOpen, setSyncOpen] = useState(false);
 
       useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
@@ -1496,7 +1622,8 @@
           {/* Main Workspace */}
           <PageOverlays activeTab={activeTab} data={data} setData={setData} markupOpen={markupOpen} />
           <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className={`relative z-10 flex-1 pr-11 pb-20 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
-            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} />
+            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} onOpenSync={() => setSyncOpen(true)} />
+            <SyncModal open={syncOpen} onClose={() => setSyncOpen(false)} data={data} setData={setData} />
             {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
             {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
