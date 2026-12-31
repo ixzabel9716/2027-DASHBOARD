@@ -367,7 +367,7 @@
     }
 
     /* ---------------- PHOTO 5: PLANNER COVER (REMOVE + EDIT PHOTO) ---------------- */
-    function CoverView({ data, setData, onOpenPlanner }) {
+    function CoverView({ data, setData, onOpenPlanner, markupOpen }) {
       const fileRef = useRef(null);
       const [showCoverEdit, setShowCoverEdit] = useState(false);
       const posY = data.coverPosY ?? 50;
@@ -442,27 +442,29 @@
                 className="w-full py-3 rounded-full bg-[#8A2844] border border-[#E2C285] text-[#FAF6FC] font-cinzel tracking-[0.2em] text-sm uppercase shadow-lg active:scale-95 transition">
                 Open My 2027 Planner →
               </button>
-              <div className="flex gap-1.5 font-sans">
-                <button type="button" onClick={() => fileRef.current?.click()}
-                  className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E2C285]/60 text-[#E2C285] text-[11px]">
-                  📷 {data.coverImage ? 'Replace' : 'Add Cover'}
-                </button>
-                <button type="button" onClick={() => setShowCoverEdit((v) => !v)}
-                  className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#C8B6E2]/60 text-[#F7EFE6] text-[11px]">
-                  ✎ {showCoverEdit ? 'Done' : 'Edit Cover'}
-                </button>
-                {data.coverImage && (
-                  <button type="button" onClick={removeCover}
-                    className="px-3 py-1.5 rounded-full bg-[#8A2844]/90 border border-[#E2C285]/60 text-white text-[11px]">
-                    🗑 Remove
+              {markupOpen && (
+                <div className="flex gap-1.5 font-sans">
+                  <button type="button" onClick={() => fileRef.current?.click()}
+                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E2C285]/60 text-[#E2C285] text-[11px]">
+                    📷 {data.coverImage ? 'Replace' : 'Add Cover'}
                   </button>
-                )}
-              </div>
+                  <button type="button" onClick={() => setShowCoverEdit((v) => !v)}
+                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#C8B6E2]/60 text-[#F7EFE6] text-[11px]">
+                    ✎ {showCoverEdit ? 'Done' : 'Edit Cover'}
+                  </button>
+                  {data.coverImage && (
+                    <button type="button" onClick={removeCover}
+                      className="px-3 py-1.5 rounded-full bg-[#8A2844]/90 border border-[#E2C285]/60 text-white text-[11px]">
+                      🗑 Remove
+                    </button>
+                  )}
+                </div>
+              )}
               <input ref={fileRef} type="file" accept="image/*" onChange={handlePick} className="hidden" />
             </div>
           </div>
 
-          {showCoverEdit && (
+          {markupOpen && showCoverEdit && (
             <div className="w-full max-w-md rounded-xl p-4 bg-[#140E1D] border border-[#E2C285]/70 font-sans text-xs space-y-2.5 shadow-xl">
               <div className="font-cinzel text-[#E2C285] tracking-widest uppercase text-[11px]">Edit Cover Details</div>
               <div className="grid grid-cols-2 gap-2">
@@ -1512,106 +1514,62 @@
       );
     }
 
-function PageOverlays({ activeTab, data, setData, markupOpen }) {
-  const items = data.pageOverlays?.[activeTab] || [];
-  const [drag, setDrag] = useState(null);
-  if (!items.length) return null;
+    function PageOverlays({ activeTab, data, setData, markupOpen }) {
+      const items = data.pageOverlays?.[activeTab] || [];
+      const [drag, setDrag] = useState(null);
+      if (!items.length) return null;
 
-  const upd = (id, patch) => setData((p) => ({
-    ...p,
-    pageOverlays: {
-      ...(p.pageOverlays || {}),
-      [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it),
-    },
-  }));
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it) },
+      }));
+      const del = (id) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id) },
+      }));
 
-  const del = (id) => setData((p) => ({
-    ...p,
-    pageOverlays: {
-      ...(p.pageOverlays || {}),
-      [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id),
-    },
-  }));
+      const onDown = (e, it) => {
+        e.stopPropagation();
+        const pt = e.touches ? e.touches[0] : e;
+        setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+      };
+      const onMove = (e) => {
+        if (!drag) return;
+        const pt = e.touches ? e.touches[0] : e;
+        upd(drag.id, { x: Math.max(0, drag.ox + pt.clientX - drag.sx), y: Math.max(0, drag.oy + pt.clientY - drag.sy) });
+      };
 
-  const onDown = (e, it) => {
-    if (!markupOpen) return;
-    e.stopPropagation();
-    const pt = e.touches ? e.touches[0] : e;
-    setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
-  };
-
-  const onMove = (e) => {
-    if (!drag || !markupOpen) return;
-    const pt = e.touches ? e.touches[0] : e;
-    upd(drag.id, {
-      x: Math.max(0, drag.ox + pt.clientX - drag.sx),
-      y: Math.max(0, drag.oy + pt.clientY - drag.sy),
-    });
-  };
-
-  return (
-    <div
-      className="pointer-events-none fixed inset-0 z-30"
-      onMouseMove={onMove}
-      onMouseUp={() => setDrag(null)}
-      onTouchMove={onMove}
-      onTouchEnd={() => setDrag(null)}
-    >
-      {items.map((it) => (
-        <div
-          key={it.id}
-          onMouseDown={(e) => onDown(e, it)}
-          onTouchStart={(e) => onDown(e, it)}
-          className={`absolute ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
-          style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}
-        >
-          {markupOpen && (
-            <button
-              type="button"
-              onClick={() => del(it.id)}
-              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] shadow"
-            >
-              ✕
-            </button>
-          )}
-          {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
-          {it.kind === 'badge' && (
-            <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">
-              {it.text}
+      return (
+        <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
+          {items.map((it) => (
+            <div key={it.id}
+              onMouseDown={(e) => { if (markupOpen) onDown(e, it); }}
+              onTouchStart={(e) => { if (markupOpen) onDown(e, it); }}
+              className={`absolute group ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}>
+              {markupOpen && (
+                <button type="button" onClick={() => del(it.id)}
+                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-90 hover:opacity-100 shadow">✕</button>
+              )}
+              {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
+              {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
+              {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
+              {it.kind === 'textbox' && (
+                <textarea value={it.text} readOnly={!markupOpen} onChange={(e) => upd(it.id, { text: e.target.value })}
+                  className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
+              )}
+              {it.kind === 'shape' && (
+                <div style={{
+                  width: it.w || 110, height: it.h || 110, backgroundColor: 'rgba(138,40,68,0.45)', border: '2px solid #E2C285',
+                  borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
+                  transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
+                }} />
+              )}
             </div>
-          )}
-          {it.kind === 'image' && (
-            <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />
-          )}
-          {it.kind === 'textbox' && (
-            <textarea
-              value={it.text}
-              readOnly={!markupOpen}
-              onChange={(e) => upd(it.id, { text: e.target.value })}
-              className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg"
-              style={{ width: it.w || 220, height: 80 }}
-            />
-          )}
-          {it.kind === 'shape' && (
-            <div
-              style={{
-                width: it.w || 110,
-                height: it.h || 110,
-                backgroundColor: 'rgba(138,40,68,0.45)',
-                border: '2px solid #E2C285',
-                borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
-                transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
-              }}
-            />
-          )}
+          ))}
         </div>
-      ))}
-    </div>
-  );
-}
-        
-    
-
+      );
+    }
 
     function App() {
       const [data, setData] = useState(loadData);
@@ -1668,7 +1626,7 @@ function PageOverlays({ activeTab, data, setData, markupOpen }) {
           <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className={`relative z-10 flex-1 pr-11 pb-20 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
             <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} onOpenSync={() => setSyncOpen(true)} />
             <SyncModal open={syncOpen} onClose={() => setSyncOpen(false)} data={data} setData={setData} />
-            {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
+            {activeTab === 'cover' && <CoverView data={data} setData={setData} markupOpen={markupOpen} onOpenPlanner={() => setActiveTab('calendar')} />}
             {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
             {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
             {activeTab === 'books' && <BooksHubView data={data} setData={setData} />}
