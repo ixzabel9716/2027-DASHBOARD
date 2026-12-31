@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="2027 Life Board" />
-  <title>My 2027 Life Board — Gathered for 2027</title>
+  <title>My 2027 Life Board — The Obsidian Grimoire</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -19,21 +19,19 @@
 
   <style>
     :root {
-      --linen: #1F1526;
-      --oatmeal: #EAE4DA;
-      --parchment: #FBF9F6;
-      --taupe-border: #D8CFC2;
-      --ink: #F7EFE6;
-      --muted-ink: #736A61;
+      --velvet: #1F1526;
+      --obsidian: #120E18;
+      --plum: #2A1B36;
       --gold: #E2C285;
+      --rose: #8A2844;
       --lilac: #C8B6E2;
-      --crimson-seal: #8A2844;
+      --ivory: #F7EFE6;
     }
 
     body {
-      background-color: var(--linen);
-      color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--velvet);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
       margin: 0;
       padding: 0;
       overflow-x: hidden;
@@ -43,59 +41,35 @@
     .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
     .font-cinzel { font-family: 'Cinzel', Georgia, serif; }
     .font-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-greatvibes { font-family: 'Great Vibes', cursive; }
     .font-caveat { font-family: 'Caveat', cursive; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
-    .studio-canvas-bg {
-      background-image: radial-gradient(rgba(140, 109, 83, 0.22) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(140, 109, 83, 0.35); border-radius: 999px; }
-
-    .wax-seal-btn { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .wax-seal-btn:active { transform: scale(0.9); }
-
-    .drag-handle { cursor: grab; touch-action: none; user-select: none; }
-    .drag-handle:active { cursor: grabbing; }
-    .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #C9A96E; }
-    .drop-target { outline: 2px solid #C9A96E !important; background-color: rgba(201,169,110,0.08) !important; }
-  
-    /* --- ROMANTASY OVERHAUL --- */
-    @keyframes candleFlicker {
-      0%, 100% { opacity: 0.72; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.06); }
-    }
-    @keyframes starDrift {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      25% { opacity: 0.65; }
-      75% { opacity: 0.45; }
-      100% { transform: translateY(-60px) translateX(12px); opacity: 0; }
-    }
     .romantasy-glow {
-      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(212, 175, 114, 0.45), 0 12px 32px rgba(20, 8, 30, 0.35), 0 0 24px rgba(190, 120, 160, 0.14);
+      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(226, 194, 133, 0.42), 0 12px 30px rgba(10, 4, 18, 0.45);
     }
+
     .romantasy-arch {
       position: relative;
       border-top-left-radius: 150px;
       border-top-right-radius: 150px;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
-      box-shadow: inset 0 0 26px rgba(235, 195, 220, 0.18), 0 12px 26px rgba(18, 10, 26, 0.28);
+      box-shadow: inset 0 0 24px rgba(235, 195, 220, 0.16), 0 10px 24px rgba(12, 6, 20, 0.35);
     }
+
     .romantasy-arch::before {
       content: '✦';
       position: absolute;
-      top: 10px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%);
       color: #E2C285;
-      font-size: 13px;
+      font-size: 12px;
       text-shadow: 0 0 8px rgba(226, 194, 133, 0.85);
       pointer-events: none;
     }
+
     .romantasy-starfield {
       position: fixed;
       inset: 0;
@@ -109,25 +83,39 @@
         radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.45), transparent),
         radial-gradient(1px 1px at 91% 14%, rgba(255, 240, 220, 0.55), transparent);
     }
-    .romantasy-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      color: #E2C285;
-      font-size: 11px;
-      letter-spacing: 0.25em;
-      opacity: 0.85;
-      margin: 6px 0 10px;
-    }
-    .romantasy-divider::before,
-    .romantasy-divider::after {
-      content: '';
-      height: 1px;
-      flex: 1;
-      background: linear-gradient(90deg, transparent, rgba(226, 194, 133, 0.7), transparent);
+
+    .studio-canvas-bg {
+      background-image: radial-gradient(rgba(226, 194, 133, 0.2) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
 
+    .obsidian-grid-cell {
+      border: 1px solid rgba(200, 182, 226, 0.22);
+      background: rgba(16, 11, 22, 0.82);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .obsidian-grid-cell:hover {
+      background: rgba(42, 28, 56, 0.92);
+      border-color: rgba(226, 194, 133, 0.65);
+    }
+
+    .smart-side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .smart-side-tab:active { transform: translateX(-3px); }
+
+    .wax-seal-btn { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .wax-seal-btn:active { transform: scale(0.9); }
+
+    .drag-handle { cursor: grab; touch-action: none; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #E2C285; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(226, 194, 133, 0.35); border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -139,36 +127,88 @@
     const STORAGE_KEY = 'gathered_2027_life_board_v1';
 
     const FONT_OPTIONS = [
-      { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
-      { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
       { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
+      { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
+      { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
       { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
       { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
       { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
       { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
     ];
 
-    const FONT_COLOR_PRESETS = [
-      { hex: '#231F1D', label: 'Espresso' },
-      { hex: '#FAF6FC', label: 'Ivory' },
-      { hex: '#C9A96E', label: 'Antique Gold' },
-      { hex: '#C8B6E2', label: 'Lilac' },
-      { hex: '#E0B7B7', label: 'Dusty Rose' },
-      { hex: '#98B4A6', label: 'Sage' },
-      { hex: '#7A2032', label: 'Crimson' },
+    const BG_PRESETS = [
+      { hex: '#1F1526', label: 'Velvet Dusk' },
+      { hex: '#140F1C', label: 'Obsidian' },
+      { hex: '#2D1724', label: 'Rose Velvet' },
+      { hex: '#19222C', label: 'Night Court' },
+      { hex: '#1B2621', label: 'Faerie Moss' },
+      { hex: '#F6EFE8', label: 'Warm Parchment' },
+      { hex: '#EFE4EA', label: 'Blush Vellum' },
+      { hex: '#E8DFEE', label: 'Lilac Mist' },
     ];
 
-    const STICKER_PACK = [
-      { id: 's1', char: '🌙', label: 'Moon' }, { id: 's2', char: '✨', label: 'Sparkles' },
-      { id: 's3', char: '🕯️', label: 'Candle' }, { id: 's4', char: '🗝️', label: 'Key' },
-      { id: 's5', char: '📜', label: 'Scroll' }, { id: 's6', char: '🪶', label: 'Quill' },
-      { id: 's7', char: '🔮', label: 'Crystal' }, { id: 's8', char: '🥀', label: 'Rose' },
-      { id: 's9', char: '🌿', label: 'Herb' }, { id: 's10', char: '🍄', label: 'Mushroom' },
-      { id: 's11', char: '🦋', label: 'Moth' }, { id: 's12', char: '☕', label: 'Tea' },
-      { id: 's13', char: '📚', label: 'Books' }, { id: 's14', char: '🐈‍⬛', label: 'Black Cat' },
-      { id: 's15', char: '⭐', label: 'Star' }, { id: 's16', char: '⚜️', label: 'Fleur' },
-      { id: 's17', char: '🤍', label: 'Heart' }, { id: 's18', char: '✉️', label: 'Letter' },
-      { id: 's19', char: '🕰️', label: 'Clock' }, { id: 's20', char: '🍷', label: 'Goblet' },
+    const FONT_COLOR_PRESETS = [
+      { hex: '#F7EFE6', label: 'Ivory' },
+      { hex: '#E2C285', label: 'Antique Gold' },
+      { hex: '#C8B6E2', label: 'Lilac' },
+      { hex: '#E0B7B7', label: 'Dusty Rose' },
+      { hex: '#231F1D', label: 'Espresso' },
+    ];
+
+    // Photo 2 (Mystical Purple) + Photo 8 (Obsidian Grimoire) Editable Sticker Packs
+    const MYSTICAL_STICKERS = [
+      { id: 'm-cat', label: 'Black Cat', char: '🐈‍⬛' },
+      { id: 'm-books', label: 'Intention Books', char: '📚' },
+      { id: 'm-quill', label: 'Quill & Ink', char: '🪶' },
+      { id: 'm-candle', label: 'Purple Candle', char: '🕯️' },
+      { id: 'm-tea', label: 'Moon Tea', char: '☕' },
+      { id: 'm-focus', label: 'FOCUS Plaque', badge: 'FOCUS' },
+      { id: 'm-steps', label: 'Small Steps', badge: 'Small steps every day' },
+      { id: 'm-scroll', label: 'Note to Self', badge: 'I am becoming everything I dreamed of.' },
+      { id: 'm-prog', label: 'Progress Heart', badge: 'progress — not perfection' },
+      { id: 'm-yougot', label: "You've Got This", badge: "You've got THIS" },
+      { id: 'm-crystal', label: 'Amethyst Cluster', char: '🔮' },
+      { id: 'm-lantern', label: 'Lantern', char: '🏮' },
+      { id: 'm-potion', label: 'Magic Potion', badge: 'MAGIC in every plan' },
+      { id: 'm-manifest', label: 'Plan & Manifest', badge: 'PLAN • ORGANIZE • MANIFEST' },
+      { id: 'm-grateful', label: 'Grateful Frame', badge: 'Grateful • Focused • Motivated • Inspired' },
+      { id: 'm-today', label: 'Make Today Magical', badge: 'MAKE TODAY MAGICAL' },
+      { id: 'm-witchhat', label: 'Witch Hat', char: '🧙‍♀️' },
+      { id: 'm-rose', label: 'Purple Rose', char: '🥀' },
+      { id: 'm-moon', label: 'Crescent', char: '🌙' },
+      { id: 'm-jan', label: 'January', badge: 'January' },
+      { id: 'm-feb', label: 'February', badge: 'February' },
+      { id: 'm-mar', label: 'March', badge: 'March' },
+      { id: 'm-apr', label: 'April', badge: 'April' },
+      { id: 'm-may', label: 'May', badge: 'May' },
+      { id: 'm-jun', label: 'June', badge: 'June' },
+      { id: 'm-jul', label: 'July', badge: 'July' },
+      { id: 'm-aug', label: 'August', badge: 'August' },
+      { id: 'm-sep', label: 'September', badge: 'September' },
+      { id: 'm-oct', label: 'October', badge: 'October' },
+      { id: 'm-nov', label: 'November', badge: 'November' },
+      { id: 'm-dec', label: 'December', badge: 'December' },
+    ];
+
+    const OBSIDIAN_STICKERS = [
+      { id: 'o-today', label: 'TODAY Banner', badge: 'TODAY' },
+      { id: 'o-ritual', label: 'RITUAL Card', badge: 'RITUAL' },
+      { id: 'o-fullmoon', label: 'Full Moon', char: '🌕' },
+      { id: 'o-newmoon', label: 'Crescent Eclipse', char: '🌘' },
+      { id: 'o-raven', label: 'Raven', char: '🐦‍⬛' },
+      { id: 'o-key', label: 'Moon Key', char: '🗝️' },
+      { id: 'o-lavender', label: 'Lavender Bundle', char: '🪻' },
+      { id: 'o-armillary', label: 'Armillary Sphere', char: '🌐' },
+      { id: 'o-hellebore', label: 'Hellebore Flower', char: '🌺' },
+      { id: 'o-moth', label: 'Skull Moth', char: '🦋' },
+      { id: 'o-orb', label: 'Crystal Ball', char: '🔮' },
+      { id: 'o-shrooms', label: 'Mushrooms', char: '🍄' },
+      { id: 'o-compass', label: 'Compass', char: '🧭' },
+      { id: 'o-fern', label: 'Silver Fern', char: '🌿' },
+      { id: 'o-cat', label: 'Seated Cat', char: '🐈' },
+      { id: 'o-snake', label: 'Serpent', char: '🐍' },
+      { id: 'o-mirror', label: 'Ornate Mirror', char: '🪞' },
+      { id: 'o-dagger', label: 'Athame', char: '🗡️' },
     ];
 
     const SHAPE_PRESETS = [
@@ -180,35 +220,61 @@
       { id: 'banner', label: 'Ribbon Banner' },
     ];
 
-    const BG_PRESETS = [
-      { hex: '#1F1526', label: 'Velvet Dusk' },
-      { hex: '#140F1C', label: 'Starlit Night' },
-      { hex: '#2D1724', label: 'Rose Velvet' },
-      { hex: '#19222C', label: 'Night Court' },
-      { hex: '#1B2621', label: 'Faerie Moss' },
-      { hex: '#F6EFE8', label: 'Warm Parchment' },
-      { hex: '#EFE4EA', label: 'Blush Vellum' },
-      { hex: '#E8DFEE', label: 'Lilac Mist' },
-    ];
-
-    const STUDIO_COLORS = [
-      '#1B1524', '#7A2032', '#C9A96E', '#C8B6E2', '#6B7A68',
-      '#1D4ED8', '#B45309', '#F5F1EB', '#231F1D', '#8C6D53',
-    ];
-
-    const GLASS_TINTS = {
-      amethyst: { label: 'Twilight Amethyst', hex: '#7E22CE', wash: 'radial-gradient(ellipse at 50% 25%, rgba(126,34,206,0.28) 0%, rgba(27,21,36,0.95) 78%)' },
-      crimson: { label: 'Crimson Rose', hex: '#BE123C', wash: 'radial-gradient(ellipse at 50% 25%, rgba(190,18,60,0.28) 0%, rgba(27,21,36,0.95) 78%)' },
-      emerald: { label: 'Emerald Moss', hex: '#047857', wash: 'radial-gradient(ellipse at 50% 25%, rgba(4,120,87,0.28) 0%, rgba(27,21,36,0.95) 78%)' },
-      sapphire: { label: 'Sapphire Dusk', hex: '#1D4ED8', wash: 'radial-gradient(ellipse at 50% 25%, rgba(29,78,216,0.28) 0%, rgba(27,21,36,0.95) 78%)' },
-      amber: { label: 'Amber Candlelight', hex: '#B45309', wash: 'radial-gradient(ellipse at 50% 25%, rgba(180,83,9,0.28) 0%, rgba(27,21,36,0.95) 78%)' },
-    };
-
     const MONTHS_2027 = [
       'January 2027', 'February 2027', 'March 2027', 'April 2027',
       'May 2027', 'June 2027', 'July 2027', 'August 2027',
       'September 2027', 'October 2027', 'November 2027', 'December 2027',
     ];
+
+    // All Categories as Smart Side Tabs (instant switching on every page)
+    const ALL_TABS = [
+      { id: 'cover', label: 'Cover', icon: '🌕' },
+      { id: 'calendar', label: 'Calendar', icon: '📅' },
+      { id: 'home', label: 'Home', icon: '✨' },
+      { id: 'vision', label: 'Vision', icon: '🌹' },
+      { id: 'books', label: 'Books', icon: '📚' },
+      { id: 'dump', label: 'Brain Dump', icon: '🐇' },
+      { id: 'daily-tracker', label: 'Tracker', icon: '📊' },
+      { id: 'studio', label: 'Stickers', icon: '🪄' },
+      { id: 'home-maintenance', label: 'Home Maint.', icon: '🛠️' },
+      { id: 'people', label: 'People', icon: '💜' },
+      { id: 'pets', label: 'Pets', icon: '🐾' },
+      { id: 'health', label: 'Health', icon: '❤️‍🩹' },
+      { id: 'therapy', label: 'Therapy', icon: '🌿' },
+      { id: 'appts', label: 'Appts', icon: '🗓️' },
+      { id: 'finance', label: 'Finance', icon: '💰' },
+      { id: 'binder', label: 'Binder', icon: '🗂️' },
+      { id: 'reset', label: 'Reset', icon: '🔄' },
+      { id: 'recipes', label: 'Recipes', icon: '🍳' },
+      { id: 'travel', label: 'Travel', icon: '✈️' },
+      { id: 'projects', label: 'Projects', icon: '🎨' },
+      { id: 'wishlist', label: 'Wishlist', icon: '🛍️' },
+      { id: 'media', label: 'Media', icon: '🎬' },
+      { id: 'work', label: 'Work', icon: '💼' },
+      { id: 'review', label: 'Review', icon: '🌙' },
+      { id: 'vault', label: 'Vault', icon: '🔒' },
+      { id: 'extra', label: 'Extra', icon: '➕' },
+    ];
+
+    const BOOK_CATEGORIES = [
+      { id: 'foundations', title: 'Story Foundations', items: ['Ideas & Inspiration', 'Themes & Genre', 'Working Title', 'Target Audience'] },
+      { id: 'worldbuilding', title: 'Worldbuilding', items: ['Worlds & Regions', 'Maps & Borders', 'Places & Cultures', 'Peoples & Societies'] },
+      { id: 'magic', title: 'Magic & Lore', items: ['Magic Systems', 'Rules & Limitations', 'Legends & History', 'Myths & Religions'] },
+      { id: 'characters', title: 'Characters', items: ['Main & Supporting', 'Goals & Motivations', 'Relationships', 'Character Arcs'] },
+      { id: 'romance', title: 'Romance Arc', items: ['The Central Pair', 'Dynamics & Tension', 'Key Moments', 'Emotional Arc'] },
+      { id: 'plot', title: 'Plot & Scenes', items: ['Outline & Timeline', 'Scene Planning', 'Conflicts & Stakes', 'Pacing & Turning Points'] },
+      { id: 'revision', title: 'Revision & Finishing', items: ['Big Picture Review', 'Strengths & Growth Areas', 'Readiness Checklist', 'Next Steps'] },
+    ];
+
+    const BOOK_EMBLEMS = {
+      foundations: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 12 L42 18 L48 20 L42 22 L40 28 L38 22 L32 20 L38 18 Z" fill="#E2C285" /><path d="M18 52 C26 48, 34 49, 40 53 C46 49, 54 48, 62 52 L60 35 C53 31, 46 32, 40 36 C34 32, 27 31, 20 35 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /><line x1="40" y1="36" x2="40" y2="53" stroke="#8A2844" strokeWidth="1.2" /></svg>,
+      worldbuilding: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M46 16 A10 10 0 1 0 46 34 A7.5 7.5 0 1 1 46 16 Z" fill="#E2C285" /><path d="M14 54 L28 32 L40 50 L50 36 L66 54 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /></svg>,
+      magic: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 16 L50 34 L46 58 L34 58 L30 34 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.2" /></svg>,
+      characters: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><circle cx="29" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" /><path d="M18 58 C18 47, 40 47, 40 58" fill="#8A2844" stroke="#E2C285" strokeWidth="1" /><circle cx="51" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" /><path d="M40 58 C40 47, 62 47, 62 58" fill="#3D2442" stroke="#E2C285" strokeWidth="1" /></svg>,
+      romance: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 56 C24 44, 18 33, 25 25 C31 19, 38 24, 40 29 C42 24, 49 19, 55 25 C62 33, 56 44, 40 56 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.6" /></svg>,
+      plot: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M22 58 L54 24 M58 58 L26 24" stroke="#E2C285" strokeWidth="2.4" strokeLinecap="round" /></svg>,
+      revision: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><rect x="30" y="46" width="20" height="14" rx="2" fill="#E2C285" /><path d="M36 46 C40 34, 48 22, 60 16 C56 28, 48 39, 41 46 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /></svg>,
+    };
 
     const DEFAULT_TRACKER_ACTIVITIES = [
       { id: 'a1', name: 'Hydration', icon: '💧' },
@@ -221,145 +287,47 @@
       { id: 'a8', name: 'Screen-Free Wind Down', icon: '🌙' },
     ];
 
-    // Separate Home Maintenance, People, and Pets categories (25 total tabs)
-    const ALL_TABS = [
-      { id: 'home', label: 'Home', icon: '✨', row: 1, tint: 'amethyst', desc: 'Daily overview, to-dos, rituals, and Chambers.' },
-      { id: 'home-maintenance', label: 'Home Maint.', icon: '🛠️', row: 1, tint: 'amber', desc: 'Seasonal upkeep, repairs, utility shutoffs, and warranties.' },
-      { id: 'calendar', label: 'Calendar', icon: '📅', row: 1, tint: 'sapphire', desc: '2027 months, moon phases, and key dates.' },
-      { id: 'daily-tracker', label: 'Daily Tracker', icon: '📊', row: 1, tint: 'amethyst', desc: 'Monthly activity matrix & energy log.' },
-      { id: 'books', label: 'Books', icon: '📚', row: 1, tint: 'emerald', desc: 'Reading shelf, TBR, ratings, and quotes.' },
-      { id: 'log', label: 'Log', icon: '📓', row: 1, tint: 'amber', desc: 'Daily journal lines and musings.' },
-      { id: 'health', label: 'Health', icon: '❤️‍🩹', row: 1, tint: 'crimson', desc: 'Symptoms, meds, energy, and wellness.' },
-      { id: 'therapy', label: 'Therapy', icon: '🌿', row: 1, tint: 'emerald', desc: 'Session notes, reflections, and tools.' },
-
-      { id: 'appts', label: 'Appts', icon: '🗓️', row: 2, tint: 'sapphire', desc: 'Upcoming appointments & prep notes.' },
-      { id: 'people', label: 'People', icon: '💜', row: 2, tint: 'amethyst', desc: 'Family, spouse, birthdays, gifts, and plans.' },
-      { id: 'pets', label: 'Pets', icon: '🐾', row: 2, tint: 'amber', desc: 'Vet visits, feeding, litter, meds, and daily care.' },
-      { id: 'finance', label: 'Finance', icon: '💰', row: 2, tint: 'emerald', desc: 'Bills, subscriptions, and sinking funds.' },
-      { id: 'binder', label: 'Binder', icon: '🗂️', row: 2, tint: 'amber', desc: 'Homeowner records, paint codes, and manuals.' },
-      { id: 'reset', label: 'Reset', icon: '🔄', row: 2, tint: 'sapphire', desc: 'Weekly & monthly home/life resets.' },
-      { id: 'recipes', label: 'Recipes', icon: '🍳', row: 2, tint: 'crimson', desc: 'Saved meals, ingredients, and grocery notes.' },
-      { id: 'travel', label: 'Travel', icon: '✈️', row: 2, tint: 'sapphire', desc: 'Itineraries, packing lists, and bookings.' },
-
-      { id: 'projects', label: 'Projects', icon: '🎨', row: 3, tint: 'amethyst', desc: 'DIY, creative ideas, and active builds.' },
-      { id: 'wishlist', label: 'Wishlist', icon: '🛍️', row: 3, tint: 'crimson', desc: 'Saved wants, gift ideas, and links.' },
-      { id: 'media', label: 'Media', icon: '🎬', row: 3, tint: 'sapphire', desc: 'Movies, shows, podcasts, and playlists.' },
-      { id: 'work', label: 'Work', icon: '💼', row: 3, tint: 'amber', desc: 'Tasks, deadlines, and admin.' },
-      { id: 'review', label: 'Review', icon: '🌙', row: 3, tint: 'amethyst', desc: 'Monthly & quarterly reflections.' },
-      { id: 'dump', label: 'Dump', icon: '🧠', row: 3, tint: 'emerald', desc: 'Quick brain dump for unsorted thoughts.' },
-      { id: 'vault', label: 'Vault', icon: '🔒', row: 3, tint: 'amber', desc: 'Important references and household info.' },
-      { id: 'extra', label: 'Extra', icon: '➕', row: 3, tint: 'crimson', desc: 'Anything else you want to track.' },
-      { id: 'studio', label: 'Design Studio', icon: '🪄', row: 3, tint: 'amethyst', desc: 'Stickers, photos, fonts, shapes, and text boxes.' },
-    ];
-
-    const DEFAULT_CHAMBERS = [
-      { id: 'home-maintenance', title: 'Home Maintenance', description: 'Seasonal upkeep, repairs, shutoffs, and warranties.', tint: 'amber', badge: 'Open Chamber' },
-      { id: 'people', title: 'People', description: 'Family, spouse, birthdays, and dates to remember.', tint: 'amethyst', badge: 'Open Chamber' },
-      { id: 'pets', title: 'Pets', description: 'Vet visits, meds, litter, food, and daily care.', tint: 'amber', badge: 'Open Chamber' },
-      { id: 'books', title: 'Books', description: 'Reading shelf, TBR, ratings, and quotes.', tint: 'emerald', badge: 'Open Chamber' },
-      { id: 'health', title: 'Health & Mind', description: 'Body, rest, symptoms, and appointments.', tint: 'crimson', badge: 'Open Chamber' },
-      { id: 'therapy', title: 'Therapy', description: 'Session notes, prompts, and reflections.', tint: 'emerald', badge: 'Open Chamber' },
-      { id: 'finance', title: 'Finance', description: 'Bills, subscriptions, and sinking funds.', tint: 'emerald', badge: 'Open Chamber' },
-      { id: 'recipes', title: 'Recipes & Home', description: 'Meals, groceries, and home upkeep.', tint: 'crimson', badge: 'Open Chamber' },
-      { id: 'travel', title: 'Travel & Wishlist', description: 'Getaways, packing, and saved wants.', tint: 'sapphire', badge: 'Open Chamber' },
-      { id: 'binder', title: 'Home Binder', description: 'Utilities, warranties, and paint codes.', tint: 'amber', badge: 'Open Chamber' },
-      { id: 'studio', title: 'Design Studio', description: 'Stickers, photos, shapes, and vision board.', tint: 'amethyst', badge: 'Open Studio' },
-    ];
-
-    const DEFAULT_STUDIO_ITEMS = [
-      { id: 'st-welcome', kind: 'text', text: 'My 2027 Vision Board', x: 40, y: 30, w: 280, h: 60, font: 'cinzel', fontSize: 22, color: '#231F1D', bg: 'transparent', borderColor: '#C9A96E', rotation: 0 },
-      { id: 'st-moon', kind: 'sticker', char: '🌙', x: 330, y: 24, size: 48, rotation: -10 },
-      { id: 'st-arch', kind: 'shape', shape: 'arch', x: 40, y: 110, w: 180, h: 200, bg: '#1B1524', borderColor: '#C9A96E', rotation: 0 },
-      { id: 'st-note', kind: 'text', text: 'Tap to edit text, add photos, drag anywhere, or change colors & fonts!', x: 56, y: 165, w: 148, h: 110, font: 'caveat', fontSize: 19, color: '#F3ECF8', bg: 'transparent', borderColor: 'transparent', rotation: 0 },
-      { id: 'st-key', kind: 'sticker', char: '🗝️', x: 240, y: 170, size: 44, rotation: 15 },
-    ];
-
-    const DEFAULT_TAB_HEADERS = {
-      'home-maintenance': [
-        {
-          id: 'hm-h1',
-          title: 'Seasonal Home Upkeep',
-          subheaders: [
-            { id: 'hm-sh1', title: 'Winter & Spring Checklist' },
-            { id: 'hm-sh2', title: 'Utilities, Shutoffs & Warranties' },
-          ],
-        },
-      ],
-      people: [
-        {
-          id: 'pp-h1',
-          title: 'Family & Spouse',
-          subheaders: [
-            { id: 'pp-sh1', title: 'Birthdays & Anniversaries' },
-            { id: 'pp-sh2', title: 'Gift Ideas & Plans' },
-          ],
-        },
-      ],
-      pets: [
-        {
-          id: 'pt-h1',
-          title: 'Cat Care & Vet',
-          subheaders: [
-            { id: 'pt-sh1', title: 'Vet Visits & Vaccines' },
-            { id: 'pt-sh2', title: 'Food, Litter & Treats' },
-          ],
-        },
-      ],
-    };
-
     const DEFAULT_DATA = {
       globalFont: 'cormorant',
-      globalFontColor: '',
-      globalCardFontColor: '',
       globalBg: '#1F1526',
-      globalBgImage: '',
+      globalFontColor: '',
       showEditTools: true,
+      coverImage: '',
+      selectedMonthIdx: 0, // 0 = Jan 2027
+      selectedDay: 5,
+      monthGridNotes: { '0|1': 'Set intentions', '0|2': 'Journal', '0|3': 'Tarot', '0|14': 'New Moon', '0|17': 'TODAY' },
+      monthIntentions: ['More presence', 'Consistent rituals', 'Creative flow', 'Trust the process', 'A kinder me'],
+      monthRites: ['New Moon ritual', 'Full Moon ritual', 'Tarot practice', 'Herbal bath', 'Gratitude list'],
+      monthImportant: ['14 New Moon', '17 Content launch', '24 Special event', '31 Monthly review'],
+      dailyPlans: {}, // key: `${mIdx}|${day}` -> { schedule: '', todos: '', notes: '' }
+      visionWords: ['', '', ''],
+      visionPhotos: {}, // key: slotId -> dataUrl
+      rabbitHole: { topic: '', how: '', sparked: '', resources: '', hours: '', discovery: '', questions: '', worth: 'Absolutely', notes: '' },
       trackerMonth: 'January 2027',
       trackerActivities: DEFAULT_TRACKER_ACTIVITIES,
       trackerChecks: {},
-      energyLogs: [
-        { id: 'el1', date: '2027-01-01', win: 'Set up 2027 Life Board', energy: '5', notes: 'Feeling calm and ready.' },
-        { id: 'el2', date: '', win: '', energy: '', notes: '' },
-        { id: 'el3', date: '', win: '', energy: '', notes: '' },
-      ],
-      todos: [
-        { id: 't1', text: 'Refresh bedside carafe & set out morning meds', due: 'Today', done: true },
-        { id: 't2', text: 'Confirm January appointment notes', due: 'Tomorrow', done: false },
-      ],
-      rituals: [
-        { id: 'r1', label: 'Morning meds', icon: '✦', done: true },
-        { id: 'r2', label: 'Hydration', icon: '💧', done: false },
-        { id: 'r3', label: 'Read 20m', icon: '📖', done: false },
-        { id: 'r4', label: 'Walk / Stretch', icon: '🌿', done: false },
-      ],
-      chambers: DEFAULT_CHAMBERS,
-      tabHeaders: DEFAULT_TAB_HEADERS,
+      energyLogs: [{ id: 'el1', date: 'Jan 1', win: 'Set up 2027 Grimoire', energy: '5', notes: '' }],
+      bookNotes: {},
+      todos: [{ id: 't1', text: 'Refresh bedside carafe & set out morning meds', done: true }],
+      rituals: [{ id: 'r1', label: 'Morning meds', icon: '✦', done: true }, { id: 'r2', label: 'Hydration', icon: '💧', done: false }, { id: 'r3', label: 'Read 20m', icon: '📖', done: false }, { id: 'r4', label: 'Stretch', icon: '🌿', done: false }],
+      tabHeaders: {},
       tabNotes: {},
       tabChecklists: {},
       tabPhotos: {},
-      studioItems: DEFAULT_STUDIO_ITEMS,
-      studioBg: '#F5F1EB',
+      studioItems: [],
+      studioBg: '#1F1526',
     };
 
-    function moveArrayItem(arr, fromIdx, toIdx) {
-      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length) return arr;
-      const next = [...arr];
-      const [moved] = next.splice(fromIdx, 1);
-      next.splice(toIdx, 0, moved);
-      return next;
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_DATA;
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_DATA, ...parsed };
+      } catch (e) { return DEFAULT_DATA; }
     }
 
-    function isDarkColor(hex) {
-      if (!hex || typeof hex !== 'string' || !hex.startsWith('#')) return false;
-      const c = hex.replace('#', '');
-      if (c.length !== 6) return false;
-      const r = parseInt(c.substr(0, 2), 16);
-      const g = parseInt(c.substr(2, 2), 16);
-      const b = parseInt(c.substr(4, 2), 16);
-      return (r * 299 + g * 587 + b * 114) / 1000 < 130;
-    }
-
-    function compressImageFile(file, maxDim = 900, quality = 0.78) {
+    function compressImageFile(file, maxDim = 1000, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -370,11 +338,10 @@
               if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
               else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve({ src: canvas.toDataURL('image/jpeg', quality), w, h });
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -384,88 +351,13 @@
       });
     }
 
-    function getMoonPhaseInfo(date = new Date()) {
-      const synodicMonth = 29.53058867;
-      const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
-      const diffDays = (date.getTime() - knownNewMoon) / 86400000;
-      const cyclePos = ((diffDays % synodicMonth) + synodicMonth) % synodicMonth;
-      const phaseRatio = cyclePos / synodicMonth;
-      const illumination = Math.round(((1 - Math.cos(phaseRatio * 2 * Math.PI)) / 2) * 100);
-      let name = 'New Moon';
-      if (phaseRatio < 0.0625 || phaseRatio >= 0.9375) name = 'New Moon';
-      else if (phaseRatio < 0.1875) name = 'Waxing Crescent';
-      else if (phaseRatio < 0.3125) name = 'First Quarter';
-      else if (phaseRatio < 0.4375) name = 'Waxing Gibbous';
-      else if (phaseRatio < 0.5625) name = 'Full Moon';
-      else if (phaseRatio < 0.6875) name = 'Waning Gibbous';
-      else if (phaseRatio < 0.8125) name = 'Last Quarter';
-      else name = 'Waning Crescent';
-      return { name, illumination };
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULT_DATA;
-        const parsed = JSON.parse(raw);
-        // Ensure new separate chambers exist if upgrading from an older save
-        let chambers = Array.isArray(parsed.chambers) && parsed.chambers.length ? [...parsed.chambers] : [...DEFAULT_CHAMBERS];
-        chambers = chambers.filter((c) => c.id !== 'us-family');
-        ['home-maintenance', 'people', 'pets'].forEach((reqId) => {
-          if (!chambers.some((c) => c.id === reqId)) {
-            const def = DEFAULT_CHAMBERS.find((d) => d.id === reqId);
-            if (def) chambers.unshift(def);
-          }
-        });
-        return {
-          ...DEFAULT_DATA,
-          ...parsed,
-          showEditTools: typeof parsed.showEditTools === 'boolean' ? parsed.showEditTools : true,
-          chambers,
-          tabHeaders: { ...DEFAULT_TAB_HEADERS, ...(parsed.tabHeaders || {}) },
-          trackerActivities: Array.isArray(parsed.trackerActivities) && parsed.trackerActivities.length ? parsed.trackerActivities : DEFAULT_TRACKER_ACTIVITIES,
-          trackerChecks: parsed.trackerChecks || {},
-          energyLogs: Array.isArray(parsed.energyLogs) && parsed.energyLogs.length ? parsed.energyLogs : DEFAULT_DATA.energyLogs,
-          rituals: Array.isArray(parsed.rituals) && parsed.rituals.length ? parsed.rituals : DEFAULT_DATA.rituals,
-          tabNotes: parsed.tabNotes || {},
-          tabChecklists: parsed.tabChecklists || {},
-          tabPhotos: parsed.tabPhotos || {},
-          studioItems: Array.isArray(parsed.studioItems) ? parsed.studioItems : DEFAULT_STUDIO_ITEMS,
-        };
-      } catch (e) { return DEFAULT_DATA; }
-    }
-
-    function WaxSealCheckbox({ checked, onChange }) {
+    function GrimoireCard({ title, children, className = '', rightSlot = null }) {
       return (
-        <button
-          type="button"
-          onClick={onChange}
-          className={`wax-seal-btn w-5 h-5 rounded-full shrink-0 flex items-center justify-center ${
-            checked ? 'bg-[#7A2032] border border-[#C9A96E]' : 'bg-transparent border border-[#C9A96E]/60'
-          }`}
-        >
-          {checked && <span className="text-[10px] text-[#C9A96E]">✦</span>}
-        </button>
-      );
-    }
-
-    function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null, fontColor = '#EDE6F2' }) {
-      return (
-        <div
-          className={`relative rounded-lg p-5 romantasy-glow ${className}`}
-          style={{
-            background: 'linear-gradient(160deg, rgba(35,23,46,0.92) 0%, rgba(20,13,28,0.95) 100%)',
-            border: '1px solid rgba(226,194,133,0.78)',
-            boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
-            color: fontColor,
-          }}
-        >
+        <div className={`rounded-xl p-4 romantasy-glow border border-[#E2C285]/60 ${className}`}
+          style={{ background: 'linear-gradient(160deg, rgba(34,22,44,0.94) 0%, rgba(18,12,26,0.96) 100%)' }}>
           {(title || rightSlot) && (
-            <div className="flex items-start justify-between gap-2 pb-2 mb-3 border-b border-[#C9A96E]/35">
-              <div>
-                {title && <h3 className="italic text-xl" style={{ color: fontColor }}>{title}</h3>}
-                {subtitle && <p className="text-[11px] font-sans opacity-75">{subtitle}</p>}
-              </div>
+            <div className="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E2C285]/30">
+              {title && <h3 className="font-cinzel tracking-[0.12em] uppercase text-sm text-[#E2C285]">{title}</h3>}
               {rightSlot}
             </div>
           )}
@@ -474,1432 +366,598 @@
       );
     }
 
-    /* ---------------- EDITABLE & DRAGGABLE HEADERS / SUBHEADERS ---------------- */
-    function HeadersBlock({ tabId, headers = [], onChange, showEditTools, pageFontColor, cardFontColor }) {
-      const [newHeaderTitle, setNewHeaderTitle] = useState('');
-      const [newSubTitles, setNewSubTitles] = useState({});
-      const [dragHIdx, setDragHIdx] = useState(null);
-      const [overHIdx, setOverHIdx] = useState(null);
-      const [dragSub, setDragSub] = useState(null); // { hId, sIdx }
-
-      const addHeader = (e) => {
-        e.preventDefault();
-        if (!newHeaderTitle.trim()) return;
-        onChange(tabId, [...headers, { id: 'h-' + Date.now(), title: newHeaderTitle.trim(), subheaders: [] }]);
-        setNewHeaderTitle('');
-      };
-
-      const updateHeader = (hId, title) => {
-        onChange(tabId, headers.map((h) => (h.id === hId ? { ...h, title } : h)));
-      };
-
-      const deleteHeader = (hId) => {
-        onChange(tabId, headers.filter((h) => h.id !== hId));
-      };
-
-      const addSubheader = (hId, e) => {
-        e.preventDefault();
-        const text = (newSubTitles[hId] || '').trim();
-        if (!text) return;
-        onChange(tabId, headers.map((h) => (
-          h.id === hId ? { ...h, subheaders: [...(h.subheaders || []), { id: 'sh-' + Date.now(), title: text }] } : h
-        )));
-        setNewSubTitles((p) => ({ ...p, [hId]: '' }));
-      };
-
-      const updateSubheader = (hId, sId, title) => {
-        onChange(tabId, headers.map((h) => (
-          h.id === hId ? { ...h, subheaders: (h.subheaders || []).map((s) => (s.id === sId ? { ...s, title } : s)) } : h
-        )));
-      };
-
-      const deleteSubheader = (hId, sId) => {
-        onChange(tabId, headers.map((h) => (
-          h.id === hId ? { ...h, subheaders: (h.subheaders || []).filter((s) => s.id !== sId) } : h
-        )));
-      };
-
-      const reorderHeader = (from, to) => onChange(tabId, moveArrayItem(headers, from, to));
-      const reorderSubheader = (hId, from, to) => {
-        onChange(tabId, headers.map((h) => (
-          h.id === hId ? { ...h, subheaders: moveArrayItem(h.subheaders || [], from, to) } : h
-        )));
-      };
-
-      if (!showEditTools && headers.length === 0) return null;
-
-      return (
-        <div className="space-y-3 font-sans">
-          {headers.map((h, hIdx) => (
-            <div
-              key={h.id}
-              draggable={showEditTools}
-              onDragStart={() => setDragHIdx(hIdx)}
-              onDragOver={(e) => { e.preventDefault(); setOverHIdx(hIdx); }}
-              onDragLeave={() => setOverHIdx(null)}
-              onDrop={() => {
-                if (dragHIdx !== null && dragHIdx !== hIdx) reorderHeader(dragHIdx, hIdx);
-                setDragHIdx(null); setOverHIdx(null);
-              }}
-              className={`rounded-md p-3.5 border border-[#C9A96E]/60 transition ${dragHIdx === hIdx ? 'dragging-card' : ''} ${overHIdx === hIdx && dragHIdx !== hIdx ? 'drop-target' : ''}`}
-              style={{ background: 'rgba(27,21,36,0.9)', color: cardFontColor }}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                {showEditTools && <span className="drag-handle text-[#C9A96E] text-sm px-1" title="Drag to reorder header">⋮⋮</span>}
-                {showEditTools ? (
-                  <input
-                    type="text"
-                    value={h.title}
-                    onChange={(e) => updateHeader(h.id, e.target.value)}
-                    className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 font-serif-editorial italic text-lg focus:outline-none focus:border-[#C9A96E]"
-                    style={{ color: cardFontColor }}
-                  />
-                ) : (
-                  <h3 className="flex-1 font-serif-editorial italic text-lg" style={{ color: cardFontColor }}>{h.title}</h3>
-                )}
-                {showEditTools && (
-                  <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => reorderHeader(hIdx, Math.max(0, hIdx - 1))} className="px-1.5 py-0.5 rounded bg-[#14101C] border border-[#524364] text-[10px]">↑</button>
-                    <button type="button" onClick={() => reorderHeader(hIdx, Math.min(headers.length - 1, hIdx + 1))} className="px-1.5 py-0.5 rounded bg-[#14101C] border border-[#524364] text-[10px]">↓</button>
-                    <button type="button" onClick={() => deleteHeader(h.id)} className="px-1.5 py-0.5 rounded bg-[#7A2032] text-white text-[10px]">✕</button>
-                  </div>
-                )}
-              </div>
-
-              {/* Subheaders list */}
-              <div className="pl-5 space-y-1.5">
-                {(h.subheaders || []).map((s, sIdx) => (
-                  <div
-                    key={s.id}
-                    draggable={showEditTools}
-                    onDragStart={(e) => { e.stopPropagation(); setDragSub({ hId: h.id, sIdx }); }}
-                    onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                    onDrop={(e) => {
-                      e.stopPropagation();
-                      if (dragSub && dragSub.hId === h.id && dragSub.sIdx !== sIdx) reorderSubheader(h.id, dragSub.sIdx, sIdx);
-                      setDragSub(null);
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    {showEditTools && <span className="drag-handle text-[#C8B6E2] text-xs" title="Drag subheader">⋮</span>}
-                    {showEditTools ? (
-                      <input
-                        type="text"
-                        value={s.title}
-                        onChange={(e) => updateSubheader(h.id, s.id, e.target.value)}
-                        className="flex-1 bg-[#120E18] border border-[#3E324D] rounded px-2 py-1 text-xs focus:outline-none focus:border-[#C9A96E]"
-                        style={{ color: cardFontColor }}
-                      />
-                    ) : (
-                      <h4 className="flex-1 text-xs uppercase tracking-wider opacity-90" style={{ color: '#C9A96E' }}>• {s.title}</h4>
-                    )}
-                    {showEditTools && (
-                      <div className="flex items-center gap-1">
-                        <button type="button" onClick={() => reorderSubheader(h.id, sIdx, Math.max(0, sIdx - 1))} className="px-1 py-0.5 rounded bg-[#14101C] border border-[#3E324D] text-[9px]">↑</button>
-                        <button type="button" onClick={() => reorderSubheader(h.id, sIdx, Math.min((h.subheaders || []).length - 1, sIdx + 1))} className="px-1 py-0.5 rounded bg-[#14101C] border border-[#3E324D] text-[9px]">↓</button>
-                        <button type="button" onClick={() => deleteSubheader(h.id, s.id)} className="px-1 py-0.5 rounded bg-[#7A2032]/80 text-white text-[9px]">✕</button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {showEditTools && (
-                  <form onSubmit={(e) => addSubheader(h.id, e)} className="flex gap-1.5 pt-1">
-                    <input
-                      type="text"
-                      value={newSubTitles[h.id] || ''}
-                      onChange={(e) => setNewSubTitles((p) => ({ ...p, [h.id]: e.target.value }))}
-                      placeholder="Add subheader…"
-                      className="flex-1 bg-[#120E18] border border-[#3E324D] rounded px-2 py-1 text-[11px]"
-                      style={{ color: cardFontColor }}
-                    />
-                    <button type="submit" className="px-2.5 py-1 rounded bg-[#3C2D4D] border border-[#C9A96E]/60 text-[10px] text-[#FAF6FC]">+ Subheader</button>
-                  </form>
-                )}
-              </div>
-            </div>
-          ))}
-
-          {showEditTools && (
-            <form onSubmit={addHeader} className="flex gap-2">
-              <input
-                type="text"
-                value={newHeaderTitle}
-                onChange={(e) => setNewHeaderTitle(e.target.value)}
-                placeholder="Add a new header to this category…"
-                className="flex-1 bg-[#1B1524] border border-[#C9A96E]/60 rounded px-3 py-1.5 text-xs focus:outline-none"
-                style={{ color: cardFontColor }}
-              />
-              <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E] text-xs text-white font-medium">+ Add Header</button>
-            </form>
-          )}
-        </div>
-      );
-    }
-
-    /* ---------------- UNIVERSAL PHOTO GALLERY (DRAG & REORDER) ---------------- */
-    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, onReorder, title = 'Photos', cardFontColor, showEditTools }) {
+    /* ---------------- PHOTO 5: PLANNER COVER (FIRST SCREEN) ---------------- */
+    function CoverView({ data, setData, onOpenPlanner }) {
       const fileRef = useRef(null);
-      const [uploading, setUploading] = useState(false);
-      const [dragIdx, setDragIdx] = useState(null);
-
       const handlePick = async (e) => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        setUploading(true);
-        try {
-          for (const file of files) {
-            const { src } = await compressImageFile(file, 900, 0.78);
-            onAdd(tabId, { id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), src, caption: '' });
-          }
-        } catch (err) {
-          alert('Could not add that picture. Please try a different photo.');
-        } finally {
-          setUploading(false);
-          e.target.value = '';
-        }
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 1200, 0.8);
+        setData((p) => ({ ...p, coverImage: src }));
       };
 
-      if (!showEditTools && photos.length === 0) return null;
+      return (
+        <div className="min-h-[82vh] flex flex-col items-center justify-center p-4">
+          <div className="relative w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#E2C285] shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
+            style={{ background: 'linear-gradient(180deg, #100918 0%, #1B1026 50%, #0D0712 100%)', minHeight: '560px' }}>
+            {data.coverImage ? (
+              <img src={data.coverImage} alt="Planner Cover" className="w-full h-[560px] object-cover block" />
+            ) : (
+              <div className="w-full h-[560px] flex flex-col items-center justify-between p-8 text-center relative">
+                <div className="text-[#E2C285] tracking-[0.4em] text-xs opacity-80">✦ ☾ ✦</div>
+                <div className="relative flex items-center justify-center">
+                  <svg viewBox="0 0 220 220" className="w-56 h-56 drop-shadow-[0_0_24px_rgba(200,182,226,0.45)]">
+                    <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(226,194,133,0.45)" strokeWidth="1" strokeDasharray="3 5" />
+                    <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(200,182,226,0.35)" strokeWidth="0.8" />
+                    <circle cx="110" cy="110" r="56" fill="radial-gradient(#FAF6FC, #9F8DA8)" />
+                    <defs>
+                      <radialGradient id="fullMoonG" cx="40%" cy="35%" r="65%">
+                        <stop offset="0%" stopColor="#FFF8EE" />
+                        <stop offset="55%" stopColor="#C8B6C8" />
+                        <stop offset="100%" stopColor="#5D4B66" />
+                      </radialGradient>
+                    </defs>
+                    <circle cx="110" cy="110" r="56" fill="url(#fullMoonG)" stroke="#E2C285" strokeWidth="1.2" />
+                    <circle cx="94" cy="96" r="10" fill="rgba(70,50,80,0.22)" />
+                    <circle cx="128" cy="118" r="14" fill="rgba(70,50,80,0.2)" />
+                    <circle cx="102" cy="132" r="8" fill="rgba(70,50,80,0.18)" />
+                    <text x="34" y="114" fill="#C8B6E2" fontSize="22">🪻</text>
+                    <text x="164" y="114" fill="#C8B6E2" fontSize="22">🪻</text>
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="font-cinzel text-2xl tracking-[0.2em] text-[#F7EFE6]">2027</h1>
+                  <p className="font-greatvibes text-2xl text-[#E2C285] mt-1">The Obsidian Grimoire</p>
+                </div>
+                <div className="text-[#E2C285] text-xs tracking-[0.35em]">✦ ──── ☾ ──── ✦</div>
+              </div>
+            )}
+
+            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col gap-2">
+              <button type="button" onClick={onOpenPlanner}
+                className="w-full py-3 rounded-full bg-[#8A2844] border border-[#E2C285] text-[#FAF6FC] font-cinzel tracking-[0.2em] text-sm uppercase shadow-lg active:scale-95 transition">
+                Open My 2027 Planner →
+              </button>
+              <button type="button" onClick={() => fileRef.current?.click()}
+                className="w-full py-1.5 rounded-full bg-black/60 border border-[#E2C285]/60 text-[#E2C285] font-sans text-[11px]">
+                📷 {data.coverImage ? 'Change Cover Photo' : 'Set Your Saved Cover Photo'}
+              </button>
+              <input ref={fileRef} type="file" accept="image/*" onChange={handlePick} className="hidden" />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- PHOTO 3 & PHOTO 6: OBSIDIAN MONTHLY CALENDAR + TAP-A-DATE DAY LINK ---------------- */
+    function ObsidianCalendarView({ data, setData }) {
+      const mIdx = data.selectedMonthIdx || 0;
+      const monthName = MONTHS_2027[mIdx];
+      const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
+      const firstDayOfWeek = new Date(2027, mIdx, 1).getDay();
+      const [openedDay, setOpenedDay] = useState(null);
+
+      const updateCell = (day, val) => {
+        setData((p) => ({ ...p, monthGridNotes: { ...(p.monthGridNotes || {}), [`${mIdx}|${day}`]: val } }));
+      };
+
+      const dayKey = openedDay ? `${mIdx}|${openedDay}` : null;
+      const dayPlan = (dayKey && data.dailyPlans?.[dayKey]) || { schedule: '', todos: '', notes: '' };
+      const updateDayPlan = (patch) => {
+        setData((p) => ({
+          ...p,
+          dailyPlans: { ...(p.dailyPlans || {}), [dayKey]: { ...dayPlan, ...patch } },
+        }));
+      };
+
+      if (openedDay !== null) {
+        const dateLabel = new Date(2027, mIdx, openedDay).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E2C285]/40 pb-3">
+              <div>
+                <h2 className="font-cinzel text-xl text-[#E2C285]">{dateLabel}</h2>
+                <p className="text-xs font-sans text-[#C8B6E2]">Linked Day Page • Opened directly from your calendar</p>
+              </div>
+              <button type="button" onClick={() => setOpenedDay(null)}
+                className="px-3.5 py-1.5 rounded-full bg-[#8A2844] border border-[#E2C285] text-xs font-sans text-white">
+                ← Back to {monthName}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <GrimoireCard title="Hourly / Flow Schedule">
+                <textarea rows={9} value={dayPlan.schedule} onChange={(e) => updateDayPlan({ schedule: e.target.value })}
+                  placeholder="9:00 AM — Morning ritual&#10;12:00 PM — Lunch&#10;..."
+                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
+              </GrimoireCard>
+              <GrimoireCard title="Top To-Dos">
+                <textarea rows={9} value={dayPlan.todos} onChange={(e) => updateDayPlan({ todos: e.target.value })}
+                  placeholder="• Task 1&#10;• Task 2&#10;• Task 3"
+                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
+              </GrimoireCard>
+              <GrimoireCard title="Notes & Reflections">
+                <textarea rows={9} value={dayPlan.notes} onChange={(e) => updateDayPlan({ notes: e.target.value })}
+                  placeholder="Write anything for today…"
+                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
+              </GrimoireCard>
+            </div>
+          </div>
+        );
+      }
 
       return (
-        <GrimoireBox
-          title={title}
-          fontColor={cardFontColor}
-          rightSlot={
-            showEditTools ? (
+        <div className="space-y-4">
+          {/* Header with Month Switcher */}
+          <div className="rounded-xl p-4 border border-[#E2C285]/70 bg-[#0D0914]/95 text-center shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <button type="button" onClick={() => setData((p) => ({ ...p, selectedMonthIdx: Math.max(0, mIdx - 1) }))}
+                className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] text-xs font-sans text-[#E2C285]">‹ Prev</button>
               <div>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="px-3 py-1 rounded-full bg-[#C9A96E] text-[#1B1524] font-sans font-semibold text-[11px] active:scale-95 transition"
-                >
-                  {uploading ? 'Adding…' : '📷 Add Picture'}
-                </button>
-                <input ref={fileRef} type="file" accept="image/*" multiple onChange={handlePick} className="hidden" />
+                <div className="text-[10px] tracking-[0.35em] text-[#C8B6E2] uppercase">✦ The Obsidian Grimoire ✦</div>
+                <h2 className="font-cinzel text-2xl md:text-3xl tracking-[0.18em] text-[#F7EFE6] mt-0.5">{monthName.toUpperCase()}</h2>
+                <p className="text-[11px] font-sans text-[#E2C285] italic">Tap any date number to open its instant Daily Page</p>
               </div>
-            ) : null
-          }
-        >
-          {photos.length === 0 ? (
-            <p className="text-xs font-sans opacity-75 italic">
-              No pictures added here yet. Tap <strong>📷 Add Picture</strong> to upload photos from your iPhone.
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 font-sans">
-              {photos.map((ph, idx) => (
-                <div
-                  key={ph.id}
-                  draggable={showEditTools}
-                  onDragStart={() => setDragIdx(idx)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    if (dragIdx !== null && dragIdx !== idx) onReorder(tabId, dragIdx, idx);
-                    setDragIdx(null);
-                  }}
-                  className={`relative group bg-[#120E18] border border-[#524364] rounded-md overflow-hidden ${dragIdx === idx ? 'dragging-card' : ''}`}
-                >
-                  <img src={ph.src} alt={ph.caption || ''} className="w-full h-36 object-cover block" />
-                  {showEditTools && (
-                    <button
-                      type="button"
-                      onClick={() => onDelete(tabId, ph.id)}
-                      title="Delete picture"
-                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#7A2032] text-white text-[11px] flex items-center justify-center border border-[#C9A96E]/70 shadow"
-                    >
-                      ✕
+              <button type="button" onClick={() => setData((p) => ({ ...p, selectedMonthIdx: Math.min(11, mIdx + 1) }))}
+                className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] text-xs font-sans text-[#E2C285]">Next ›</button>
+            </div>
+
+            {/* 7-Column Calendar Grid */}
+            <div className="grid grid-cols-7 gap-0.5 text-[10px] font-cinzel text-[#E2C285] mt-3">
+              {['SUN','MON','TUE','WED','THU','FRI','SAT'].map((d) => (
+                <div key={d} className="py-1.5 bg-[#1B1324] border border-[#E2C285]/30">{d}</div>
+              ))}
+              {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                <div key={'e'+i} className="min-h-[70px] bg-[#09060E]/60 border border-[#2C2038]" />
+              ))}
+              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+                const noteVal = data.monthGridNotes?.[`${mIdx}|${day}`] || '';
+                const hasDaily = !!(data.dailyPlans?.[`${mIdx}|${day}`]?.schedule || data.dailyPlans?.[`${mIdx}|${day}`]?.todos);
+                return (
+                  <div key={day} className="obsidian-grid-cell min-h-[74px] p-1 flex flex-col justify-between text-left">
+                    <button type="button" onClick={() => setOpenedDay(day)}
+                      className="text-[11px] font-cinzel text-[#E2C285] hover:underline flex items-center justify-between w-full">
+                      <span>{day}</span>
+                      {hasDaily && <span className="text-[8px] text-[#E0B7B7]">✦</span>}
                     </button>
-                  )}
-                  {(showEditTools || ph.caption) && (
                     <input
                       type="text"
-                      value={ph.caption || ''}
-                      readOnly={!showEditTools}
-                      onChange={(e) => onUpdate(tabId, ph.id, { caption: e.target.value })}
-                      placeholder={showEditTools ? 'Add caption…' : ''}
-                      className="w-full bg-[#120E18] text-[11px] px-2 py-1.5 focus:outline-none border-t border-[#3E324D]"
-                      style={{ color: cardFontColor }}
+                      value={noteVal}
+                      onChange={(e) => updateCell(day, e.target.value)}
+                      placeholder="…"
+                      className="w-full bg-transparent text-[10px] font-caveat text-[#F7EFE6] focus:outline-none placeholder-[#4A3B58]"
                     />
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </GrimoireBox>
-      );
-    }
-
-    /* ---------------- DESIGN STUDIO ---------------- */
-    function DesignStudio({ items, setItems, bg, setBg, pageFontColor, showEditTools }) {
-      const [selectedId, setSelectedId] = useState(null);
-      const [dragging, setDragging] = useState(null);
-      const [activeDrawer, setActiveDrawer] = useState('stickers');
-      const [uploading, setUploading] = useState(false);
-      const fileInputRef = useRef(null);
-      const selectedItem = items.find((i) => i.id === selectedId);
-
-      const updateItem = (id, patch) => setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-      const deleteItem = (id) => { setItems((prev) => prev.filter((it) => it.id !== id)); if (selectedId === id) setSelectedId(null); };
-      const bringForward = (id) => setItems((prev) => { const item = prev.find((i) => i.id === id); return item ? [...prev.filter((i) => i.id !== id), item] : prev; });
-
-      const addSticker = (char) => {
-        const id = 'st-' + Date.now();
-        setItems((p) => [...p, { id, kind: 'sticker', char, x: 80 + Math.random() * 80, y: 80 + Math.random() * 80, size: 52, rotation: 0 }]);
-        setSelectedId(id);
-      };
-      const addTextBox = (fontId = 'playfair') => {
-        const id = 'tx-' + Date.now();
-        setItems((p) => [...p, { id, kind: 'text', text: 'Tap to edit…', x: 60 + Math.random() * 60, y: 70 + Math.random() * 60, w: 200, h: 86, font: fontId, fontSize: 20, color: '#231F1D', bg: 'rgba(251,249,246,0.9)', borderColor: '#C9A96E', rotation: 0 }]);
-        setSelectedId(id);
-      };
-      const addShape = (shapeId) => {
-        const id = 'sh-' + Date.now();
-        setItems((p) => [...p, { id, kind: 'shape', shape: shapeId, x: 80 + Math.random() * 60, y: 80 + Math.random() * 60, w: shapeId === 'banner' ? 220 : 140, h: shapeId === 'banner' ? 60 : shapeId === 'arch' ? 180 : 140, bg: '#1B1524', borderColor: '#C9A96E', rotation: 0 }]);
-        setSelectedId(id);
-      };
-
-      const handlePhotoUpload = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        setUploading(true);
-        try {
-          const { src, w, h } = await compressImageFile(file, 900, 0.78);
-          const displayW = Math.min(220, w);
-          const displayH = Math.round((h * displayW) / w);
-          const id = 'img-' + Date.now();
-          setItems((p) => [...p, { id, kind: 'image', src, x: 60 + Math.random() * 40, y: 60 + Math.random() * 40, w: displayW, h: displayH, radius: 8, borderColor: '#C9A96E', rotation: 0 }]);
-          setSelectedId(id);
-        } catch (err) {
-          alert('Could not add that picture.');
-        } finally {
-          setUploading(false);
-          e.target.value = '';
-        }
-      };
-
-      const onPointerDownItem = (e, item) => {
-        if (!showEditTools) return;
-        e.stopPropagation();
-        setSelectedId(item.id);
-        const pt = e.touches ? e.touches[0] : e;
-        setDragging({ id: item.id, startX: pt.clientX, startY: pt.clientY, origX: item.x, origY: item.y });
-      };
-      const onPointerMove = (e) => {
-        if (!dragging || !showEditTools) return;
-        const pt = e.touches ? e.touches[0] : e;
-        updateItem(dragging.id, { x: Math.max(0, dragging.origX + pt.clientX - dragging.startX), y: Math.max(0, dragging.origY + pt.clientY - dragging.startY) });
-      };
-      const onPointerUp = () => setDragging(null);
-
-      const getFontCss = (fontId) => (FONT_OPTIONS.find((f) => f.id === fontId) || FONT_OPTIONS[0]).css;
-      const renderShapeStyle = (it) => {
-        const base = { width: it.w, height: it.h, backgroundColor: it.bg, border: `2px solid ${it.borderColor}` };
-        if (it.shape === 'circle') return { ...base, borderRadius: '9999px' };
-        if (it.shape === 'rounded') return { ...base, borderRadius: '20px' };
-        if (it.shape === 'arch') return { ...base, borderRadius: '999px 999px 8px 8px' };
-        if (it.shape === 'diamond') return { ...base, transform: 'rotate(45deg)' };
-        if (it.shape === 'banner') return { ...base, borderRadius: '6px', borderStyle: 'double', borderWidth: '4px' };
-        return { ...base, borderRadius: '4px' };
-      };
-
-      return (
-        <div className="space-y-3">
-          {showEditTools && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="italic text-2xl" style={{ color: pageFontColor }}>Freeform Design Studio</h2>
-                <div className="flex items-center gap-1.5 flex-wrap font-sans">
-                  <button type="button" onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-full text-xs border bg-[#C9A96E] text-[#1B1524] font-semibold border-[#C9A96E] shadow-sm active:scale-95 transition">
-                    {uploading ? 'Adding…' : '📷 Add Picture'}
-                  </button>
-                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-                  {[
-                    { id: 'stickers', label: '✨ Stickers' },
-                    { id: 'text', label: 'Aa Text Box' },
-                    { id: 'shapes', label: '◇ Shapes' },
-                    { id: 'bg', label: '🎨 Canvas' },
-                  ].map((t) => (
-                    <button key={t.id} type="button" onClick={() => setActiveDrawer(t.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs border ${activeDrawer === t.id ? 'bg-[#7A2032] text-white border-[#C9A96E]' : 'bg-[#FBF9F6] text-[#231F1D] border-[#D8CFC2]'}`}>
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-[#1B1524] border border-[#C9A96E] rounded-md p-2.5 text-[#EDE6F2] font-sans">
-                {activeDrawer === 'stickers' && (
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    {STICKER_PACK.map((s) => (
-                      <button key={s.id} type="button" onClick={() => addSticker(s.char)} title={s.label}
-                        className="shrink-0 w-10 h-10 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-2xl flex items-center justify-center">
-                        {s.char}
-                      </button>
-                    ))}
                   </div>
-                )}
-                {activeDrawer === 'text' && (
-                  <div className="flex flex-wrap gap-2">
-                    {FONT_OPTIONS.map((f) => (
-                      <button key={f.id} type="button" onClick={() => addTextBox(f.id)}
-                        className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs" style={{ fontFamily: f.css }}>
-                        + {f.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {activeDrawer === 'shapes' && (
-                  <div className="flex flex-wrap gap-2">
-                    {SHAPE_PRESETS.map((sh) => (
-                      <button key={sh.id} type="button" onClick={() => addShape(sh.id)}
-                        className="px-3 py-1.5 rounded bg-[#14101C] border border-[#524364] hover:border-[#C9A96E] text-xs">
-                        + {sh.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {activeDrawer === 'bg' && (
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span>Board Color:</span>
-                    {STUDIO_COLORS.map((c) => (
-                      <button key={c} type="button" onClick={() => setBg(c)}
-                        className={`w-6 h-6 rounded-full border ${bg === c ? 'border-[#C9A96E] scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
-                    ))}
-                    <label className="flex items-center gap-1 ml-2">
-                      Custom <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-6 h-6 rounded cursor-pointer border-0" />
-                    </label>
-                  </div>
-                )}
-              </div>
-
-              {selectedItem && (
-                <div className="bg-[#EAE4DA] border border-[#C9A96E] rounded-md p-2.5 text-xs font-sans space-y-2 text-[#231F1D]">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold uppercase text-[10px]">Editing: {selectedItem.kind}</span>
-                    <div className="flex gap-1.5">
-                      <button type="button" onClick={() => bringForward(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#C9A96E]">Front</button>
-                      <button type="button" onClick={() => deleteItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#7A2032] text-white">Delete</button>
-                      <button type="button" onClick={() => setSelectedId(null)} className="px-2 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2]">Done</button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-1">Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updateItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                    {selectedItem.kind === 'sticker' && (
-                      <label className="flex items-center gap-1">Size <input type="range" min="24" max="120" value={selectedItem.size || 52} onChange={(e) => updateItem(selectedItem.id, { size: Number(e.target.value) })} className="w-20 accent-[#7A2032]" /></label>
-                    )}
-                    {selectedItem.kind === 'image' && (
-                      <>
-                        <label className="flex items-center gap-1">Size <input type="range" min="60" max="420" value={selectedItem.w || 180} onChange={(e) => {
-                          const ratio = (selectedItem.h || 180) / (selectedItem.w || 180);
-                          const nw = Number(e.target.value);
-                          updateItem(selectedItem.id, { w: nw, h: Math.round(nw * ratio) });
-                        }} className="w-20 accent-[#7A2032]" /></label>
-                        <label className="flex items-center gap-1">Corners <input type="range" min="0" max="999" value={selectedItem.radius || 0} onChange={(e) => updateItem(selectedItem.id, { radius: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                        <label className="flex items-center gap-1">Frame <input type="color" value={selectedItem.borderColor || '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
-                      </>
-                    )}
-                    {selectedItem.kind === 'text' && (
-                      <>
-                        <select value={selectedItem.font} onChange={(e) => updateItem(selectedItem.id, { font: e.target.value })} className="bg-[#FBF9F6] border border-[#C9A96E] rounded px-1.5 py-0.5">
-                          {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
-                        </select>
-                        <label className="flex items-center gap-1">Size <input type="range" min="12" max="48" value={selectedItem.fontSize || 20} onChange={(e) => updateItem(selectedItem.id, { fontSize: Number(e.target.value) })} className="w-16 accent-[#7A2032]" /></label>
-                        <label className="flex items-center gap-1">Text <input type="color" value={selectedItem.color || '#231F1D'} onChange={(e) => updateItem(selectedItem.id, { color: e.target.value })} className="w-5 h-5" /></label>
-                        <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg && selectedItem.bg.startsWith('#') ? selectedItem.bg : '#FBF9F6'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
-                        <button type="button" onClick={() => updateItem(selectedItem.id, { bg: 'transparent' })} className="px-1.5 py-0.5 rounded bg-[#FBF9F6] border border-[#D8CFC2] text-[10px]">No Fill</button>
-                      </>
-                    )}
-                    {(selectedItem.kind === 'shape' || selectedItem.kind === 'text') && (
-                      <>
-                        <label className="flex items-center gap-1">W <input type="range" min="60" max="360" value={selectedItem.w || 160} onChange={(e) => updateItem(selectedItem.id, { w: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
-                        <label className="flex items-center gap-1">H <input type="range" min="40" max="320" value={selectedItem.h || 120} onChange={(e) => updateItem(selectedItem.id, { h: Number(e.target.value) })} className="w-14 accent-[#7A2032]" /></label>
-                        <label className="flex items-center gap-1">Border <input type="color" value={selectedItem.borderColor && selectedItem.borderColor.startsWith('#') ? selectedItem.borderColor : '#C9A96E'} onChange={(e) => updateItem(selectedItem.id, { borderColor: e.target.value })} className="w-5 h-5" /></label>
-                      </>
-                    )}
-                    {selectedItem.kind === 'shape' && (
-                      <label className="flex items-center gap-1">Fill <input type="color" value={selectedItem.bg || '#1B1524'} onChange={(e) => updateItem(selectedItem.id, { bg: e.target.value })} className="w-5 h-5" /></label>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          <div onClick={() => setSelectedId(null)} onMouseMove={onPointerMove} onMouseUp={onPointerUp} onMouseLeave={onPointerUp} onTouchMove={onPointerMove} onTouchEnd={onPointerUp}
-            className="relative w-full h-[520px] rounded-lg border-2 border-[#C9A96E] overflow-hidden shadow-inner studio-canvas-bg touch-none select-none"
-            style={{ backgroundColor: bg }}>
-            {items.map((it) => {
-              const isSelected = showEditTools && selectedId === it.id;
-              return (
-                <div key={it.id} onMouseDown={(e) => onPointerDownItem(e, it)} onTouchStart={(e) => onPointerDownItem(e, it)} onClick={(e) => { if (!showEditTools) return; e.stopPropagation(); setSelectedId(it.id); }}
-                  style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: showEditTools ? 'grab' : 'default', outline: isSelected ? '2px dashed #C9A96E' : 'none', outlineOffset: '4px' }}>
-                  {it.kind === 'sticker' && <span style={{ fontSize: it.size || 52, lineHeight: 1, display: 'block' }}>{it.char}</span>}
-                  {it.kind === 'shape' && <div style={renderShapeStyle(it)} />}
-                  {it.kind === 'image' && (
-                    <img
-                      src={it.src}
-                      alt=""
-                      draggable={false}
-                      style={{
-                        width: it.w || 180,
-                        height: it.h || 180,
-                        objectFit: 'cover',
-                        borderRadius: `${it.radius || 0}px`,
-                        border: `2px solid ${it.borderColor || '#C9A96E'}`,
-                        display: 'block',
-                        boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
-                      }}
-                    />
-                  )}
-                  {it.kind === 'text' && (
-                    <textarea value={it.text} readOnly={!showEditTools} onChange={(e) => updateItem(it.id, { text: e.target.value })}
-                      onMouseDown={(e) => { if (isSelected) e.stopPropagation(); }} onTouchStart={(e) => { if (isSelected) e.stopPropagation(); }}
-                      style={{ width: it.w || 200, height: it.h || 80, fontFamily: getFontCss(it.font), fontSize: it.fontSize || 20, color: it.color || '#231F1D', backgroundColor: it.bg || 'transparent', border: it.borderColor && it.borderColor !== 'transparent' ? `1px solid ${it.borderColor}` : 'none', borderRadius: '6px', padding: '8px', resize: 'none', outline: 'none' }} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-
-    /* ---------------- DAILY TRACKER (DRAG & REORDER ROWS) ---------------- */
-    function DailyTrackerView({ data, setData, photoHandlers, headerHandler, pageFontColor, cardFontColor, showEditTools }) {
-      const [newActName, setNewActName] = useState('');
-      const [newActIcon, setNewActIcon] = useState('✦');
-      const [dragActIdx, setDragActIdx] = useState(null);
-      const [dragLogIdx, setDragLogIdx] = useState(null);
-      const month = data.trackerMonth || 'January 2027';
-      const days = Array.from({ length: 31 }, (_, i) => i + 1);
-
-      const toggleCheck = (actId, day) => {
-        const key = `${month}|${actId}|${day}`;
-        setData((p) => ({ ...p, trackerChecks: { ...p.trackerChecks, [key]: !p.trackerChecks[key] } }));
-      };
-
-      const getStats = (actId) => {
-        let total = 0, streak = 0, cur = 0;
-        for (let d = 1; d <= 31; d++) {
-          if (data.trackerChecks[`${month}|${actId}|${d}`]) { total++; cur++; if (cur > streak) streak = cur; }
-          else cur = 0;
-        }
-        return { total, streak };
-      };
-
-      const addActivity = (e) => {
-        e.preventDefault();
-        if (!newActName.trim()) return;
-        setData((p) => ({ ...p, trackerActivities: [...p.trackerActivities, { id: 'a' + Date.now(), name: newActName.trim(), icon: newActIcon || '✦' }] }));
-        setNewActName('');
-      };
-
-      const removeActivity = (id) => setData((p) => ({ ...p, trackerActivities: p.trackerActivities.filter((a) => a.id !== id) }));
-      const reorderActivity = (from, to) => setData((p) => ({ ...p, trackerActivities: moveArrayItem(p.trackerActivities, from, to) }));
-      const updateLogRow = (id, patch) => setData((p) => ({ ...p, energyLogs: p.energyLogs.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
-      const addLogRow = () => setData((p) => ({ ...p, energyLogs: [...p.energyLogs, { id: 'el' + Date.now(), date: '', win: '', energy: '', notes: '' }] }));
-      const deleteLogRow = (id) => setData((p) => ({ ...p, energyLogs: p.energyLogs.filter((r) => r.id !== id) }));
-      const reorderLogRow = (from, to) => setData((p) => ({ ...p, energyLogs: moveArrayItem(p.energyLogs, from, to) }));
-
-      return (
-        <div className="space-y-6 font-sans" style={{ color: cardFontColor }}>
-          <HeadersBlock
-            tabId="daily-tracker"
-            headers={data.tabHeaders?.['daily-tracker'] || []}
-            onChange={headerHandler}
-            showEditTools={showEditTools}
-            pageFontColor={pageFontColor}
-            cardFontColor={cardFontColor}
-          />
-
-          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#1E1729] border-b border-[#524364]">
-              <h2 className="font-serif-editorial text-lg" style={{ color: cardFontColor }}>📊 Monthly Activity Progress Matrix</h2>
-              <select value={month} onChange={(e) => setData((p) => ({ ...p, trackerMonth: e.target.value }))}
-                className="bg-[#120E18] border border-[#C9A96E] rounded px-3 py-1 text-xs" style={{ color: cardFontColor }}>
-                {MONTHS_2027.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs">
-                <thead>
-                  <tr className="bg-[#1B1524] opacity-90">
-                    <th className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 text-left min-w-[175px]">Activity</th>
-                    {days.map((d) => <th key={d} className="border border-[#3E324D] px-1 py-1.5 text-center min-w-[26px] text-[10px] font-normal">{d}</th>)}
-                    <th className="border border-[#3E324D] px-2 py-1.5 text-center min-w-[76px] text-[10px]">Total / Streak</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.trackerActivities.map((act, aIdx) => {
-                    const stats = getStats(act.id);
-                    return (
-                      <tr
-                        key={act.id}
-                        draggable={showEditTools}
-                        onDragStart={() => setDragActIdx(aIdx)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={() => {
-                          if (dragActIdx !== null && dragActIdx !== aIdx) reorderActivity(dragActIdx, aIdx);
-                          setDragActIdx(null);
-                        }}
-                        className={dragActIdx === aIdx ? 'dragging-card' : ''}
-                      >
-                        <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-2 py-2 font-medium">
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="truncate flex items-center gap-1">
-                              {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
-                              <span className="mr-1">{act.icon}</span>{act.name}
-                            </span>
-                            {showEditTools && (
-                              <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
-                            )}
-                          </div>
-                        </td>
-                        {days.map((d) => {
-                          const checked = !!data.trackerChecks[`${month}|${act.id}|${d}`];
-                          return (
-                            <td key={d} className="border border-[#3E324D] p-0 text-center">
-                              <button type="button" onClick={() => toggleCheck(act.id, d)}
-                                className={`w-full h-8 flex items-center justify-center ${checked ? 'bg-[#7A2032] text-[#C9A96E] font-bold' : 'text-[#5E5070] hover:bg-[#2B213A]'}`}>
-                                {checked ? '✓' : '□'}
-                              </button>
-                            </td>
-                          );
-                        })}
-                        <td className="border border-[#3E324D] px-2 py-1 text-center text-[11px] font-semibold text-[#C9A96E]">
-                          {stats.total} / {stats.streak}🔥
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {showEditTools && (
-              <form onSubmit={addActivity} className="flex flex-wrap items-center gap-2 p-3 bg-[#1B1524] border-t border-[#3E324D]">
-                <input type="text" value={newActIcon} onChange={(e) => setNewActIcon(e.target.value)} className="w-10 text-center bg-[#120E18] border border-[#524364] rounded px-1 py-1 text-xs" style={{ color: cardFontColor }} />
-                <input type="text" value={newActName} onChange={(e) => setNewActName(e.target.value)} placeholder="Add new activity row…" className="flex-1 min-w-[150px] bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 text-xs" style={{ color: cardFontColor }} />
-                <button type="submit" className="px-3 py-1 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">+ Add Activity</button>
-              </form>
-            )}
-          </div>
-
-          <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#3D1C26] border-b border-[#524364]">
-              <h3 className="font-serif-editorial text-base" style={{ color: cardFontColor }}>⚡ Daily Activity & Energy Log</h3>
-              {showEditTools && (
-                <button type="button" onClick={addLogRow} className="px-2.5 py-1 rounded bg-[#1B1524] border border-[#C9A96E]/70 text-[11px]" style={{ color: cardFontColor }}>+ Add Row</button>
-              )}
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs">
-                <thead>
-                  <tr className="bg-[#231926]">
-                    {showEditTools && <th className="border border-[#3E324D] w-7"></th>}
-                    <th className="border border-[#3E324D] px-2.5 py-2 text-left w-28">Date</th>
-                    <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Top Win / Activity Completed</th>
-                    <th className="border border-[#3E324D] px-2.5 py-2 text-center w-32">Energy (1–5)</th>
-                    <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Notes</th>
-                    {showEditTools && <th className="border border-[#3E324D] w-9"></th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.energyLogs.map((row, lIdx) => (
-                    <tr
-                      key={row.id}
-                      draggable={showEditTools}
-                      onDragStart={() => setDragLogIdx(lIdx)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={() => {
-                        if (dragLogIdx !== null && dragLogIdx !== lIdx) reorderLogRow(dragLogIdx, lIdx);
-                        setDragLogIdx(null);
-                      }}
-                    >
-                      {showEditTools && <td className="border border-[#3E324D] text-center drag-handle text-[#C9A96E]">⋮⋮</td>}
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.date} onChange={(e) => updateLogRow(row.id, { date: e.target.value })} placeholder="Jan 1" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.win} onChange={(e) => updateLogRow(row.id, { win: e.target.value })} placeholder="Win…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
-                      <td className="border border-[#3E324D] p-1 text-center">
-                        <select value={row.energy} onChange={(e) => updateLogRow(row.id, { energy: e.target.value })} className="bg-[#120E18] border border-[#524364] rounded px-2 py-0.5 text-xs text-[#C9A96E]">
-                          <option value="">—</option>
-                          <option value="1">1 / 5</option><option value="2">2 / 5</option>
-                          <option value="3">3 / 5</option><option value="4">4 / 5</option>
-                          <option value="5">5 / 5</option>
-                        </select>
-                      </td>
-                      <td className="border border-[#3E324D] p-1"><input type="text" value={row.notes} onChange={(e) => updateLogRow(row.id, { notes: e.target.value })} placeholder="Notes…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
-                      {showEditTools && (
-                        <td className="border border-[#3E324D] text-center"><button type="button" onClick={() => deleteLogRow(row.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button></td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <PhotoGallery
-            tabId="daily-tracker"
-            title="Tracker Photos & Progress Pics"
-            photos={data.tabPhotos?.['daily-tracker'] || []}
-            cardFontColor={cardFontColor}
-            showEditTools={showEditTools}
-            {...photoHandlers}
-          />
-        </div>
-      );
-    }
-
-    /* ---------------- HOME VIEW (DRAG & REORDER TODOS, RITUALS, CHAMBERS) ---------------- */
-    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
-      const [newTodo, setNewTodo] = useState('');
-      const [dragTodoIdx, setDragTodoIdx] = useState(null);
-      const [dragRitualIdx, setDragRitualIdx] = useState(null);
-      const [dragChIdx, setDragChIdx] = useState(null);
-
-      const today = new Date();
-      const weekday = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
-      const dateStr = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const moon = useMemo(() => getMoonPhaseInfo(today), []);
-
-      const toggleTodo = (id) => setData((p) => ({ ...p, todos: p.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) }));
-      const addTodo = (e) => {
-        e.preventDefault();
-        if (!newTodo.trim()) return;
-        setData((p) => ({ ...p, todos: [{ id: 't' + Date.now(), text: newTodo.trim(), due: 'Today', done: false }, ...p.todos] }));
-        setNewTodo('');
-      };
-      const deleteTodo = (id) => setData((p) => ({ ...p, todos: p.todos.filter((t) => t.id !== id) }));
-      const reorderTodo = (from, to) => setData((p) => ({ ...p, todos: moveArrayItem(p.todos, from, to) }));
-
-      const toggleRitual = (id) => setData((p) => ({ ...p, rituals: p.rituals.map((r) => (r.id === id ? { ...r, done: !r.done } : r)) }));
-      const reorderRitual = (from, to) => setData((p) => ({ ...p, rituals: moveArrayItem(p.rituals, from, to) }));
-      const reorderChamber = (from, to) => setData((p) => ({ ...p, chambers: moveArrayItem(p.chambers, from, to) }));
-
-      return (
-        <div className="space-y-7">
-          <div className="border-b border-[#C9A96E]/40 pb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-3xl" style={{ color: pageFontColor }}>
-                {weekday} <span className="italic opacity-80">{dateStr}</span>
-              </h2>
-              <p className="text-xs font-sans mt-1 opacity-80" style={{ color: pageFontColor }}>🌙 {moon.name} • {moon.illumination}% illuminated</p>
-            </div>
-            <button type="button" onClick={() => openTab('daily-tracker')} className="px-3.5 py-1.5 rounded-full bg-[#7A2032] text-[#FAF6FC] border border-[#C9A96E] text-xs font-sans">
-              Open Daily Tracker →
-            </button>
-          </div>
-
-          <HeadersBlock
-            tabId="home"
-            headers={data.tabHeaders?.['home'] || []}
-            onChange={headerHandler}
-            showEditTools={showEditTools}
-            pageFontColor={pageFontColor}
-            cardFontColor={cardFontColor}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <GrimoireBox title="To do" subtitle="Drag ⋮⋮ to reorder • Wax-seal completed tasks" fontColor={cardFontColor}>
-              <ul className="space-y-2.5 mb-4 font-sans">
-                {data.todos.map((item, idx) => (
-                  <li
-                    key={item.id}
-                    draggable={showEditTools}
-                    onDragStart={() => setDragTodoIdx(idx)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragTodoIdx !== null && dragTodoIdx !== idx) reorderTodo(dragTodoIdx, idx);
-                      setDragTodoIdx(null);
-                    }}
-                    className={`flex items-center justify-between gap-2 ${dragTodoIdx === idx ? 'dragging-card' : ''}`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
-                      <WaxSealCheckbox checked={item.done} onChange={() => toggleTodo(item.id)} />
-                      <span className={`text-sm truncate ${item.done ? 'line-through opacity-50' : ''}`}>{item.text}</span>
-                    </div>
-                    {showEditTools && (
-                      <button type="button" onClick={() => deleteTodo(item.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {showEditTools && (
-                <form onSubmit={addTodo} className="flex gap-2 font-sans">
-                  <input type="text" value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add a to-do…" className="flex-1 bg-[#120E18] border border-[#524364] rounded px-3 py-1.5 text-xs" style={{ color: cardFontColor }} />
-                  <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
-                </form>
-              )}
-            </GrimoireBox>
-
-            <GrimoireBox title="Daily Rituals" subtitle="Drag to reorder" fontColor={cardFontColor}>
-              <div className="grid grid-cols-2 gap-2.5 font-sans">
-                {data.rituals.map((r, rIdx) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    draggable={showEditTools}
-                    onDragStart={() => setDragRitualIdx(rIdx)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragRitualIdx !== null && dragRitualIdx !== rIdx) reorderRitual(dragRitualIdx, rIdx);
-                      setDragRitualIdx(null);
-                    }}
-                    onClick={() => toggleRitual(r.id)}
-                    className={`flex items-center gap-2 p-3 rounded border text-left transition ${r.done ? 'bg-[#7A2032]/45 border-[#C9A96E]' : 'bg-[#120E18]/70 border-[#524364]'} ${dragRitualIdx === rIdx ? 'dragging-card' : ''}`}
-                    style={{ color: cardFontColor }}
-                  >
-                    {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮</span>}
-                    <span>{r.icon}</span>
-                    <span className="text-xs truncate">{r.label}</span>
-                  </button>
-                ))}
-              </div>
-            </GrimoireBox>
-          </div>
-
-          <PhotoGallery
-            tabId="home"
-            title="Vision Board & Home Photos"
-            photos={data.tabPhotos?.['home'] || []}
-            cardFontColor={cardFontColor}
-            showEditTools={showEditTools}
-            {...photoHandlers}
-          />
-
-          <section>
-            <h3 className="italic text-2xl mb-4" style={{ color: pageFontColor }}>
-              The Chambers {showEditTools ? '(Drag to reorder • Tap to open)' : ''}
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {(data.chambers || []).map((ch, cIdx) => {
-                const glass = GLASS_TINTS[ch.tint] || GLASS_TINTS.amethyst;
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    draggable={showEditTools}
-                    onDragStart={() => setDragChIdx(cIdx)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragChIdx !== null && dragChIdx !== cIdx) reorderChamber(dragChIdx, cIdx);
-                      setDragChIdx(null);
-                    }}
-                    onClick={() => openTab(ch.id)}
-                    className={`text-center romantasy-arch border border-[#E2C285]/80 px-4 pt-11 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
-                    style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)', color: cardFontColor }}
-                  >
-                    <span className="text-[9px] uppercase tracking-[0.18em] text-[#C9A96E] font-sans">{ch.badge || 'Open'}</span>
-                    <h4 className="italic text-lg mt-1">{ch.title}</h4>
-                    <p className="text-[11px] font-sans opacity-80 mt-1 leading-snug">{ch.description}</p>
-                  </button>
                 );
               })}
             </div>
-          </section>
-        </div>
-      );
-    }
 
-    /* ---------------- GENERIC EDITABLE TAB / CHAMBER PAGE ---------------- */
-    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
-      const [newItemText, setNewItemText] = useState('');
-      const [dragIdx, setDragIdx] = useState(null);
-      const note = data.tabNotes[tab.id] || '';
-      const list = data.tabChecklists[tab.id] || [];
-
-      const setNote = (val) => setData((p) => ({ ...p, tabNotes: { ...p.tabNotes, [tab.id]: val } }));
-      const addItem = (e) => {
-        e.preventDefault();
-        if (!newItemText.trim()) return;
-        setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: [{ id: 'i' + Date.now(), text: newItemText.trim(), done: false }, ...list] } }));
-        setNewItemText('');
-      };
-      const toggleItem = (id) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: list.map((it) => (it.id === id ? { ...it, done: !it.done } : it)) } }));
-      const deleteItem = (id) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: list.filter((it) => it.id !== id) } }));
-      const reorderItem = (from, to) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: moveArrayItem(list, from, to) } }));
-
-      return (
-        <div className="space-y-5 font-sans">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C9A96E]/40 pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="text-2xl">{tab.icon}</span>
-              <div>
-                <h2 className="font-serif-editorial italic text-3xl" style={{ color: pageFontColor }}>{tab.label}</h2>
-                {tab.desc && <p className="text-xs opacity-80" style={{ color: pageFontColor }}>{tab.desc}</p>}
+            {/* Bottom 3 Obsidian Boxes (Intentions, Rites & Workings, Important Dates) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-left">
+              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
+                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">THIS MONTH'S INTENTIONS</h4>
+                <textarea rows={4} value={(data.monthIntentions || []).join('\n')}
+                  onChange={(e) => setData((p) => ({ ...p, monthIntentions: e.target.value.split('\n') }))}
+                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
+              </div>
+              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
+                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">RITES & WORKINGS</h4>
+                <textarea rows={4} value={(data.monthRites || []).join('\n')}
+                  onChange={(e) => setData((p) => ({ ...p, monthRites: e.target.value.split('\n') }))}
+                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
+              </div>
+              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
+                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">IMPORTANT DATES</h4>
+                <textarea rows={4} value={(data.monthImportant || []).join('\n')}
+                  onChange={(e) => setData((p) => ({ ...p, monthImportant: e.target.value.split('\n') }))}
+                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
               </div>
             </div>
-            <button type="button" onClick={goHome} className="px-3 py-1.5 rounded border border-[#C9A96E] bg-[#FBF9F6] text-xs text-[#231F1D]">
-              ← Back to Home
-            </button>
           </div>
-
-          <HeadersBlock
-            tabId={tab.id}
-            headers={data.tabHeaders?.[tab.id] || []}
-            onChange={headerHandler}
-            showEditTools={showEditTools}
-            pageFontColor={pageFontColor}
-            cardFontColor={cardFontColor}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <GrimoireBox title="Checklist" subtitle={showEditTools ? 'Drag ⋮⋮ to reorder items' : ''} fontColor={cardFontColor}>
-              <ul className="space-y-2.5 mb-3">
-                {list.length === 0 && <li className="text-xs opacity-70 italic">No items yet — add your first one below.</li>}
-                {list.map((it, idx) => (
-                  <li
-                    key={it.id}
-                    draggable={showEditTools}
-                    onDragStart={() => setDragIdx(idx)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragIdx !== null && dragIdx !== idx) reorderItem(dragIdx, idx);
-                      setDragIdx(null);
-                    }}
-                    className={`flex items-center justify-between gap-2 ${dragIdx === idx ? 'dragging-card' : ''}`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
-                      <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
-                      <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
-                    </div>
-                    {showEditTools && (
-                      <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {showEditTools && (
-                <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
-                  <input type="text" value={newItemText} onChange={(e) => setNewItemText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs" style={{ color: cardFontColor }} />
-                  <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E]/60 text-xs text-white">Add</button>
-                </form>
-              )}
-            </GrimoireBox>
-
-            <GrimoireBox title="Notes & Details" fontColor={cardFontColor}>
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={8}
-                placeholder={`Write your ${tab.label.toLowerCase()} notes, links, or details here…`}
-                className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs focus:outline-none focus:border-[#C9A96E]"
-                style={{ color: cardFontColor }} />
-            </GrimoireBox>
-          </div>
-
-          <PhotoGallery
-            tabId={tab.id}
-            title={`${tab.label} Photos`}
-            photos={data.tabPhotos?.[tab.id] || []}
-            cardFontColor={cardFontColor}
-            showEditTools={showEditTools}
-            {...photoHandlers}
-          />
         </div>
       );
     }
 
+    /* ---------------- PHOTO 4: VISION BOARD (EXACT ARCHED LAYOUT) ---------------- */
+    function VisionBoardView({ data, setData }) {
+      const uploadSlot = async (slotId, e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 900, 0.78);
+        setData((p) => ({ ...p, visionPhotos: { ...(p.visionPhotos || {}), [slotId]: src } }));
+      };
 
-    /* ---------------- ROMANTASY BOOK / READING HUB ---------------- */
-    const BOOK_EMBLEMS = {
-      foundations: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(226,194,133,0.4)" strokeWidth="0.9" strokeDasharray="2 3" />
-          <path d="M40 12 L42 18 L48 20 L42 22 L40 28 L38 22 L32 20 L38 18 Z" fill="#E2C285" />
-          <path d="M18 52 C26 48, 34 49, 40 53 C46 49, 54 48, 62 52 L60 35 C53 31, 46 32, 40 36 C34 32, 27 31, 20 35 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
-          <line x1="40" y1="36" x2="40" y2="53" stroke="#7A2032" strokeWidth="1.2" />
-          <path d="M23 40 H35 M23 44 H34 M45 40 H57 M46 44 H57" stroke="#8C6D53" strokeWidth="0.8" />
-        </svg>
-      ),
-      worldbuilding: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <path d="M46 16 A10 10 0 1 0 46 34 A7.5 7.5 0 1 1 46 16 Z" fill="#E2C285" />
-          <path d="M14 54 L28 32 L40 50 L50 36 L66 54 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
-          <path d="M22 54 L28 45 L34 54 Z M44 54 L50 45 L56 54 Z" fill="#2B1B30" />
-          <circle cx="24" cy="24" r="1.4" fill="#E2C285" />
-          <circle cx="58" cy="26" r="1.2" fill="#E2C285" />
-        </svg>
-      ),
-      magic: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <path d="M40 16 L50 34 L46 58 L34 58 L30 34 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.2" />
-          <path d="M40 16 L40 58 M30 34 L40 38 L50 34" stroke="#F4ECE1" strokeWidth="0.9" opacity="0.7" />
-          <path d="M22 40 L28 46 L26 58 L20 58 L18 46 Z" fill="#5A2238" stroke="#E2C285" strokeWidth="0.9" />
-          <path d="M58 40 L62 46 L60 58 L54 58 L52 46 Z" fill="#5A2238" stroke="#E2C285" strokeWidth="0.9" />
-          <path d="M24 22 L25.5 26 L29.5 27.5 L25.5 29 L24 33 L22.5 29 L18.5 27.5 L22.5 26 Z" fill="#E2C285" />
-        </svg>
-      ),
-      characters: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <circle cx="29" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" />
-          <path d="M18 58 C18 47, 40 47, 40 58" fill="#8A2844" stroke="#E2C285" strokeWidth="1" />
-          <circle cx="51" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" />
-          <path d="M40 58 C40 47, 62 47, 62 58" fill="#3D2442" stroke="#E2C285" strokeWidth="1" />
-          <path d="M40 16 L41.5 20 L45.5 21.5 L41.5 23 L40 27 L38.5 23 L34.5 21.5 L38.5 20 Z" fill="#E2C285" />
-        </svg>
-      ),
-      romance: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <path d="M40 56 C24 44, 18 33, 25 25 C31 19, 38 24, 40 29 C42 24, 49 19, 55 25 C62 33, 56 44, 40 56 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.6" />
-          <path d="M40 15 L40 10 M24 18 L20 14 M56 18 L60 14 M16 36 L11 36 M64 36 L69 36" stroke="#E2C285" strokeWidth="1" opacity="0.8" />
-        </svg>
-      ),
-      plot: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <path d="M22 58 L54 24 M54 24 L58 20 M25 46 L34 55" stroke="#E2C285" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M58 58 L26 24 M26 24 L22 20 M55 46 L46 55" stroke="#F4ECE1" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M40 13 L41.5 17 L45.5 18.5 L41.5 20 L40 24 L38.5 20 L34.5 18.5 L38.5 17 Z" fill="#E2C285" />
-        </svg>
-      ),
-      revision: (
-        <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none">
-          <circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" />
-          <rect x="30" y="46" width="20" height="14" rx="2" fill="#E2C285" stroke="#1F1224" strokeWidth="1" />
-          <path d="M36 46 C40 34, 48 22, 60 16 C56 28, 48 39, 41 46 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" />
-          <circle cx="24" cy="28" r="1.5" fill="#E2C285" />
-          <path d="M22 40 L23.2 43 L26.2 44.2 L23.2 45.4 L22 48.4 L20.8 45.4 L17.8 44.2 L20.8 43 Z" fill="#E2C285" />
-        </svg>
-      ),
-    };
+      const ArchSlot = ({ id, label }) => {
+        const img = data.visionPhotos?.[id];
+        const ref = useRef(null);
+        return (
+          <div onClick={() => ref.current?.click()}
+            className="romantasy-arch cursor-pointer border border-[#8A2844]/80 bg-[#140A10] min-h-[190px] flex flex-col items-center justify-end p-3 overflow-hidden relative group hover:border-[#E2C285] transition">
+            {img && <img src={img} alt={label} className="absolute inset-0 w-full h-full object-cover" />}
+            <span className="relative z-10 text-[10px] font-cinzel tracking-[0.18em] text-[#E2C285] bg-black/60 px-2.5 py-0.5 rounded-full">
+              {img ? label : `+ ${label}`}
+            </span>
+            <input ref={ref} type="file" accept="image/*" onChange={(e) => uploadSlot(id, e)} className="hidden" />
+          </div>
+        );
+      };
 
-    const BOOK_CATEGORIES = [
-      {
-        id: 'foundations',
-        title: 'Story Foundations',
-        items: ['Ideas & Inspiration', 'Themes & Genre', 'Working Title', 'Target Audience'],
-      },
-      {
-        id: 'worldbuilding',
-        title: 'Worldbuilding',
-        items: ['Worlds & Regions', 'Maps & Borders', 'Places & Cultures', 'Peoples & Societies'],
-      },
-      {
-        id: 'magic',
-        title: 'Magic & Lore',
-        items: ['Magic Systems', 'Rules & Limitations', 'Legends & History', 'Myths & Religions'],
-      },
-      {
-        id: 'characters',
-        title: 'Characters',
-        items: ['Main & Supporting', 'Goals & Motivations', 'Relationships', 'Character Arcs'],
-      },
-      {
-        id: 'romance',
-        title: 'Romance Arc',
-        items: ['The Central Pair', 'Dynamics & Tension', 'Key Moments', 'Emotional Arc'],
-      },
-      {
-        id: 'plot',
-        title: 'Plot & Scenes',
-        items: ['Outline & Timeline', 'Scene Planning', 'Conflicts & Stakes', 'Pacing & Turning Points'],
-      },
-      {
-        id: 'revision',
-        title: 'Revision & Finishing',
-        items: ['Big Picture Review', 'Strengths & Growth Areas', 'Readiness Checklist', 'Next Steps'],
-      },
-    ];
+      const RectSlot = ({ id, label }) => {
+        const img = data.visionPhotos?.[id];
+        const ref = useRef(null);
+        return (
+          <div onClick={() => ref.current?.click()}
+            className="cursor-pointer rounded-xl border border-[#8A2844]/80 bg-[#140A10] min-h-[130px] flex flex-col items-center justify-end p-3 overflow-hidden relative hover:border-[#E2C285] transition">
+            {img && <img src={img} alt={label} className="absolute inset-0 w-full h-full object-cover" />}
+            <span className="relative z-10 text-[10px] font-cinzel tracking-[0.18em] text-[#E2C285] bg-black/60 px-2.5 py-0.5 rounded-full">
+              {img ? label : `+ ${label}`}
+            </span>
+            <input ref={ref} type="file" accept="image/*" onChange={(e) => uploadSlot(id, e)} className="hidden" />
+          </div>
+        );
+      };
 
-    function BooksHubView({ data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
+      return (
+        <div className="space-y-5 rounded-2xl p-5 border border-[#8A2844] bg-[#0F080D] shadow-2xl">
+          <div className="text-center">
+            <h2 className="font-serif-editorial italic text-3xl text-[#F7EFE6]">Vision Board</h2>
+            <p className="text-xs font-sans text-[#C8B6E2]">Tap any arched frame to drop in photos that feel like your 2027.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <ArchSlot id="health-body" label="HEALTH & BODY" />
+            <div className="rounded-full border border-[#8A2844] bg-[#170C13] aspect-square max-w-[210px] mx-auto w-full flex flex-col items-center justify-center p-4 text-center">
+              <div className="font-cinzel text-4xl text-[#F7EFE6] tracking-[0.15em]">2027</div>
+              <div className="h-px w-24 bg-[#E2C285]/60 my-2" />
+              <div className="font-serif-editorial italic text-sm text-[#E0B7B7]">my year, my way</div>
+            </div>
+            <ArchSlot id="home-sanctuary" label="HOME" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <RectSlot id="travel-adventure" label="TRAVEL & ADVENTURE" />
+            <RectSlot id="love-people" label="LOVE & PEOPLE" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <ArchSlot id="money" label="MONEY" />
+            <ArchSlot id="work-purpose" label="WORK & PURPOSE" />
+            <ArchSlot id="joy-fun" label="JOY & FUN" />
+          </div>
+
+          <div className="rounded-xl border border-[#8A2844] bg-[#170C13] p-4">
+            <div className="flex flex-wrap items-baseline gap-2 mb-3">
+              <h3 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] uppercase">MY WORDS FOR 2027</h3>
+              <span className="font-serif-editorial italic text-xs text-[#C8B6E2]">three words to come back to</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-2 border-b border-[#E2C285]/50 pb-1">
+                  <span className="font-cinzel text-xs text-[#8A2844]">{i + 1}</span>
+                  <input type="text" value={data.visionWords?.[i] || ''}
+                    onChange={(e) => {
+                      const next = [...(data.visionWords || ['', '', ''])];
+                      next[i] = e.target.value;
+                      setData((p) => ({ ...p, visionWords: next }));
+                    }}
+                    placeholder="Word…"
+                    className="w-full bg-transparent text-sm font-serif-editorial italic text-[#F7EFE6] focus:outline-none" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- PHOTO 7: RABBIT HOLE TRACKER (BRAIN DUMP) ---------------- */
+    function RabbitHoleView({ data, setData }) {
+      const rh = data.rabbitHole || {};
+      const upd = (patch) => setData((p) => ({ ...p, rabbitHole: { ...(p.rabbitHole || {}), ...patch } }));
+
+      return (
+        <div className="rounded-2xl p-6 border-2 border-[#231F1D] bg-[#F7F3EC] text-[#231F1D] shadow-2xl space-y-4">
+          <div className="text-center border-b-2 border-[#231F1D]/20 pb-3">
+            <div className="text-2xl">🦋 ✦ 🌙 ✦ 🔍</div>
+            <h2 className="font-greatvibes text-4xl text-[#1B1524] mt-1">Rabbit Hole Tracker</h2>
+            <p className="font-serif-editorial italic text-xs text-[#5C534A]">— A Record of Curious Detours & Unexpected Discoveries —</p>
+          </div>
+
+          <div className="flex items-center gap-2 border-b border-[#231F1D] pb-1">
+            <span className="font-cinzel text-xs font-bold">Topic:</span>
+            <input type="text" value={rh.topic || ''} onChange={(e) => upd({ topic: e.target.value })}
+              className="flex-1 bg-transparent font-caveat text-xl focus:outline-none" placeholder="What pulled you in today?" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ How I Got Here ✦</div>
+              <textarea rows={4} value={rh.how || ''} onChange={(e) => upd({ how: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ What Sparked My Interest ✦</div>
+              <textarea rows={4} value={rh.sparked || ''} onChange={(e) => upd({ sparked: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Resources Explored ✦</div>
+              <textarea rows={4} value={rh.resources || ''} onChange={(e) => upd({ resources: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60 flex flex-col justify-between">
+              <div className="font-serif-editorial italic text-xs font-bold">✦ Hours Lost ✦</div>
+              <div className="flex items-center gap-2 my-2">
+                <span className="text-2xl">🕰️</span>
+                <input type="text" value={rh.hours || ''} onChange={(e) => upd({ hours: e.target.value })} placeholder="Approx."
+                  className="w-full border-b border-[#231F1D] bg-transparent font-caveat text-xl focus:outline-none" />
+              </div>
+            </div>
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Most Fascinating Discovery ✦</div>
+              <textarea rows={3} value={rh.discovery || ''} onChange={(e) => upd({ discovery: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ New Questions Created ✦</div>
+              <textarea rows={3} value={rh.questions || ''} onChange={(e) => upd({ questions: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-2">✦ Worth The Rabbit Hole? ✦</div>
+              <div className="space-y-1 text-xs font-sans">
+                {['Absolutely', 'Yes, Definitely', 'Maybe', 'Not Really', 'No, But I Learned Something'].map((opt) => (
+                  <label key={opt} className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="worth" checked={rh.worth === opt} onChange={() => upd({ worth: opt })} className="accent-[#8A2844]" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="md:col-span-2 border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
+              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Notes ✦</div>
+              <textarea rows={5} value={rh.notes || ''} onChange={(e) => upd({ notes: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
+            </div>
+          </div>
+          <p className="text-center font-serif-editorial italic text-[11px] text-[#5C534A]">
+            “Not all who wander are lost — some are just exploring rabbit holes.”
+          </p>
+        </div>
+      );
+    }
+
+    /* ---------------- BOOKS HUB (PHOTO 1) ---------------- */
+    function BooksHubView({ data, setData }) {
       const [activeCatId, setActiveCatId] = useState(null);
-      const [newItemText, setNewItemText] = useState('');
       const bookNotes = data.bookNotes || {};
       const activeCat = BOOK_CATEGORIES.find((c) => c.id === activeCatId);
 
-      const updateBookNote = (catId, subItem, val) => {
-        const key = `${catId}::${subItem}`;
-        setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [key]: val } }));
-      };
-
-      const list = data.tabChecklists?.['books'] || [];
-      const addItem = (e) => {
-        e.preventDefault();
-        if (!newItemText.trim()) return;
-        setData((p) => ({
-          ...p,
-          tabChecklists: { ...(p.tabChecklists || {}), books: [{ id: 'i' + Date.now(), text: newItemText.trim(), done: false }, ...list] },
-        }));
-        setNewItemText('');
-      };
-      const toggleItem = (id) => setData((p) => ({
-        ...p,
-        tabChecklists: { ...(p.tabChecklists || {}), books: list.map((it) => (it.id === id ? { ...it, done: !it.done } : it)) },
-      }));
-      const deleteItem = (id) => setData((p) => ({
-        ...p,
-        tabChecklists: { ...(p.tabChecklists || {}), books: list.filter((it) => it.id !== id) },
-      }));
-
       return (
-        <div className="space-y-6 font-sans">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/40 pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="text-2xl">📚</span>
-              <div>
-                <h2 className="font-serif-editorial italic text-3xl" style={{ color: pageFontColor }}>Books & Story Sanctum</h2>
-                <p className="text-xs opacity-80" style={{ color: pageFontColor }}>Reading shelf, TBR, plus all 7 romantasy story & book-note categories.</p>
-              </div>
-            </div>
-            <button type="button" onClick={goHome} className="px-3 py-1.5 rounded border border-[#E2C285] bg-[#FBF9F6] text-xs text-[#231F1D]">
-              ← Back to Home
-            </button>
+        <div className="space-y-5">
+          <div className="border-b border-[#E2C285]/40 pb-3">
+            <h2 className="font-cinzel text-2xl text-[#E2C285]">📚 Books & Story Sanctum</h2>
+            <p className="text-xs font-sans text-[#C8B6E2]">Tap any ornate emblem to open its writing & reading notes.</p>
           </div>
-
-          <HeadersBlock
-            tabId="books"
-            headers={data.tabHeaders?.['books'] || []}
-            onChange={headerHandler}
-            showEditTools={showEditTools}
-            pageFontColor={pageFontColor}
-            cardFontColor={cardFontColor}
-          />
-
-          {/* 7 Illustrated Romantasy Book Category Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {BOOK_CATEGORIES.map((cat) => {
-              const isSelected = activeCatId === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCatId(isSelected ? null : cat.id)}
-                  className={`relative text-center rounded-xl p-4 transition duration-200 flex flex-col items-center romantasy-glow hover:-translate-y-1 ${
-                    isSelected ? 'ring-2 ring-[#E2C285]' : ''
-                  }`}
-                  style={{
-                    background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)',
-                    border: '1px solid rgba(226,194,133,0.75)',
-                    color: cardFontColor,
-                  }}
-                >
-                  <span className="absolute top-2 left-2 text-[#8A2844] text-xs opacity-80">❦</span>
-                  <span className="absolute top-2 right-2 text-[#8A2844] text-xs opacity-80">❦</span>
-                  <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
-                  <h3 className="font-cinzel text-sm tracking-[0.12em] uppercase text-[#FAF6FC] font-semibold">
-                    {cat.title}
-                  </h3>
-                  <div className="romantasy-divider w-full">✦</div>
-                  <ul className="space-y-1 text-[11px] uppercase tracking-[0.08em] opacity-85">
-                    {cat.items.map((sub) => (
-                      <li key={sub}>{sub}</li>
-                    ))}
-                  </ul>
-                  <span className="mt-3 text-[10px] text-[#E2C285] tracking-wider uppercase">
-                    {isSelected ? '▲ Close Notes' : '✎ Tap to Open Notes'}
-                  </span>
-                </button>
-              );
-            })}
+            {BOOK_CATEGORIES.map((cat) => (
+              <button key={cat.id} type="button" onClick={() => setActiveCatId(activeCatId === cat.id ? null : cat.id)}
+                className={`rounded-xl p-4 text-center border border-[#E2C285]/70 romantasy-glow transition hover:-translate-y-1 ${activeCatId === cat.id ? 'ring-2 ring-[#E2C285]' : ''}`}
+                style={{ background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)' }}>
+                <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
+                <h3 className="font-cinzel text-sm tracking-[0.1em] uppercase text-[#FAF6FC]">{cat.title}</h3>
+                <ul className="mt-2 space-y-0.5 text-[10px] font-sans uppercase tracking-wider text-[#C8B6E2]">
+                  {cat.items.map((sub) => <li key={sub}>{sub}</li>)}
+                </ul>
+              </button>
+            ))}
           </div>
-
-          {/* Open Notes Panel for Selected Category */}
           {activeCat && (
-            <GrimoireBox
-              title={`${activeCat.title} — Notes & Details`}
-              subtitle="Everything saves automatically to your device"
-              fontColor={cardFontColor}
-              rightSlot={
-                <button type="button" onClick={() => setActiveCatId(null)} className="px-2.5 py-1 rounded bg-[#7A2032] text-white text-[11px]">
-                  Close
-                </button>
-              }
-            >
+            <GrimoireCard title={`${activeCat.title} — Notes`} rightSlot={<button onClick={() => setActiveCatId(null)} className="text-xs px-2 py-0.5 bg-[#8A2844] rounded text-white">Close</button>}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {activeCat.items.map((sub) => {
-                  const key = `${activeCat.id}::${sub}`;
+                  const k = `${activeCat.id}::${sub}`;
                   return (
-                    <div key={sub} className="space-y-1">
-                      <label className="block text-[11px] uppercase tracking-wider text-[#E2C285] font-semibold">
-                        ✦ {sub}
-                      </label>
-                      <textarea
-                        value={bookNotes[key] || ''}
-                        onChange={(e) => updateBookNote(activeCat.id, sub, e.target.value)}
-                        rows={4}
-                        placeholder={`Write your ${sub.toLowerCase()} notes here…`}
-                        className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs focus:outline-none focus:border-[#E2C285]"
-                        style={{ color: cardFontColor }}
-                      />
+                    <div key={sub}>
+                      <label className="block text-[11px] font-sans uppercase text-[#E2C285] mb-1">✦ {sub}</label>
+                      <textarea rows={3} value={bookNotes[k] || ''} onChange={(e) => setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [k]: e.target.value } }))}
+                        className="w-full bg-[#120E18] border border-[#524364] rounded p-2 text-xs font-sans text-[#F7EFE6]" />
                     </div>
                   );
                 })}
               </div>
-            </GrimoireBox>
+            </GrimoireCard>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- STICKERS & DESIGN STUDIO (PHOTO 2 + PHOTO 8) ---------------- */
+    function DesignStudioView({ data, setData }) {
+      const items = data.studioItems || [];
+      const [pack, setPack] = useState('mystical'); // mystical | obsidian | shapes
+      const [selectedId, setSelectedId] = useState(null);
+      const [dragging, setDragging] = useState(null);
+      const fileRef = useRef(null);
+
+      const selectedItem = items.find((i) => i.id === selectedId);
+      const setItems = (fn) => setData((p) => ({ ...p, studioItems: typeof fn === 'function' ? fn(p.studioItems || []) : fn }));
+      const updItem = (id, patch) => setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+      const delItem = (id) => { setItems((prev) => prev.filter((it) => it.id !== id)); setSelectedId(null); };
+
+      const addSticker = (stk) => {
+        const id = 'stk-' + Date.now();
+        setItems((p) => [...p, { id, kind: stk.badge ? 'badge' : 'emoji', text: stk.badge || stk.char, x: 70 + Math.random() * 60, y: 70 + Math.random() * 60, size: stk.badge ? 14 : 46, color: '#FAF6FC', bg: pack === 'mystical' ? '#3B1E4E' : '#140F1C', rotation: 0 }]);
+        setSelectedId(id);
+      };
+
+      const addPhoto = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 800, 0.78);
+        const id = 'img-' + Date.now();
+        setItems((p) => [...p, { id, kind: 'image', src, x: 80, y: 80, w: 180, rotation: 0 }]);
+        setSelectedId(id);
+      };
+
+      const onDown = (e, it) => {
+        e.stopPropagation();
+        setSelectedId(it.id);
+        const pt = e.touches ? e.touches[0] : e;
+        setDragging({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        updItem(dragging.id, { x: Math.max(0, dragging.ox + pt.clientX - dragging.sx), y: Math.max(0, dragging.oy + pt.clientY - dragging.sy) });
+      };
+
+      return (
+        <div className="space-y-3 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-cinzel text-xl text-[#E2C285]">🪄 Editable Sticker & Design Studio</h2>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => setPack('mystical')} className={`px-3 py-1 rounded-full text-xs border ${pack === 'mystical' ? 'bg-[#5A2D82] border-[#E2C285] text-white' : 'bg-[#1B1524] border-[#524364] text-[#C8B6E2]'}`}>Mystical Pack</button>
+              <button type="button" onClick={() => setPack('obsidian')} className={`px-3 py-1 rounded-full text-xs border ${pack === 'obsidian' ? 'bg-[#140F1C] border-[#E2C285] text-white' : 'bg-[#1B1524] border-[#524364] text-[#C8B6E2]'}`}>Obsidian PNG Pack</button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="px-3 py-1 rounded-full text-xs bg-[#E2C285] text-[#1B1524] font-semibold">📷 Add Photo</button>
+              <input ref={fileRef} type="file" accept="image/*" onChange={addPhoto} className="hidden" />
+            </div>
+          </div>
+
+          <div className="bg-[#140E1D] border border-[#E2C285]/50 rounded-lg p-2.5 flex items-center gap-2 overflow-x-auto">
+            {(pack === 'mystical' ? MYSTICAL_STICKERS : OBSIDIAN_STICKERS).map((s) => (
+              <button key={s.id} type="button" onClick={() => addSticker(s)}
+                className="shrink-0 px-2.5 py-1.5 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-xs text-[#F7EFE6] flex items-center gap-1">
+                {s.char && <span className="text-lg">{s.char}</span>}
+                <span className="text-[10px]">{s.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {selectedItem && (
+            <div className="bg-[#2A1B36] border border-[#E2C285] rounded-lg p-2.5 flex flex-wrap items-center gap-3 text-xs">
+              <span className="uppercase text-[10px] text-[#E2C285]">Editing {selectedItem.kind}</span>
+              <label>Size <input type="range" min="12" max="110" value={selectedItem.size || selectedItem.w || 40} onChange={(e) => updItem(selectedItem.id, selectedItem.kind === 'image' ? { w: Number(e.target.value) * 2 } : { size: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
+              <label>Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
+              <button type="button" onClick={() => delItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#8A2844] text-white">Delete</button>
+            </div>
           )}
 
-          {/* Reading List / TBR Checklist */}
-          <GrimoireBox title="Reading List / TBR Checklist" fontColor={cardFontColor}>
-            <ul className="space-y-2.5 mb-3">
-              {list.length === 0 && <li className="text-xs opacity-70 italic">No books added yet — add your first title below.</li>}
-              {list.map((it) => (
-                <li key={it.id} className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
-                    <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
+          <div onClick={() => setSelectedId(null)} onMouseMove={onMove} onMouseUp={() => setDragging(null)} onTouchMove={onMove} onTouchEnd={() => setDragging(null)}
+            className="relative w-full h-[460px] rounded-xl border-2 border-[#E2C285]/70 studio-canvas-bg overflow-hidden touch-none select-none"
+            style={{ backgroundColor: data.studioBg || '#1F1526' }}>
+            {items.map((it) => (
+              <div key={it.id} onMouseDown={(e) => onDown(e, it)} onTouchStart={(e) => onDown(e, it)}
+                style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: 'grab', outline: selectedId === it.id ? '2px dashed #E2C285' : 'none' }}>
+                {it.kind === 'emoji' && <span style={{ fontSize: it.size, lineHeight: 1 }}>{it.text}</span>}
+                {it.kind === 'badge' && (
+                  <div className="px-3 py-1.5 rounded-lg border border-[#E2C285] shadow-lg font-cinzel text-center"
+                    style={{ backgroundColor: it.bg, color: it.color, fontSize: it.size }}>
+                    {it.text}
                   </div>
-                  {showEditTools && (
-                    <button type="button" onClick={() => deleteItem(it.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {showEditTools && (
-              <form onSubmit={addItem} className="flex gap-2 pt-2 border-t border-[#3E324D]">
-                <input
-                  type="text"
-                  value={newItemText}
-                  onChange={(e) => setNewItemText(e.target.value)}
-                  placeholder="Add a book title or author…"
-                  className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs"
-                  style={{ color: cardFontColor }}
-                />
-                <button type="submit" className="px-3 py-1.5 rounded bg-[#7A2032] border border-[#E2C285]/60 text-xs text-white">Add</button>
-              </form>
-            )}
-          </GrimoireBox>
+                )}
+                {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w, borderRadius: '8px', border: '2px solid #E2C285' }} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
 
-          <PhotoGallery
-            tabId="books"
-            title="Book Covers, Fan Art & Reading Photos"
-            photos={data.tabPhotos?.['books'] || []}
-            cardFontColor={cardFontColor}
-            showEditTools={showEditTools}
-            {...photoHandlers}
-          />
+    /* ---------------- GENERIC SECTION PAGE ---------------- */
+    function GenericSection({ tab, data, setData }) {
+      const [newText, setNewText] = useState('');
+      const list = data.tabChecklists?.[tab.id] || [];
+      const note = data.tabNotes?.[tab.id] || '';
+      const add = (e) => {
+        e.preventDefault();
+        if (!newText.trim()) return;
+        setData((p) => ({ ...p, tabChecklists: { ...(p.tabChecklists || {}), [tab.id]: [{ id: 'i'+Date.now(), text: newText.trim(), done: false }, ...list] } }));
+        setNewText('');
+      };
+      const toggle = (id) => setData((p) => ({ ...p, tabChecklists: { ...(p.tabChecklists || {}), [tab.id]: list.map((x) => x.id === id ? { ...x, done: !x.done } : x) } }));
+      return (
+        <div className="space-y-4">
+          <h2 className="font-cinzel text-2xl text-[#E2C285]">{tab.icon} {tab.label}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <GrimoireCard title="Checklist">
+              <ul className="space-y-2 mb-3 font-sans text-xs">
+                {list.map((it) => (
+                  <li key={it.id} className="flex items-center gap-2">
+                    <button onClick={() => toggle(it.id)} className={`wax-seal-btn w-5 h-5 rounded-full border border-[#E2C285] flex items-center justify-center ${it.done ? 'bg-[#8A2844]' : ''}`}>{it.done ? '✦' : ''}</button>
+                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={add} className="flex gap-2 font-sans">
+                <input value={newText} onChange={(e) => setNewText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs text-[#F7EFE6]" />
+                <button className="px-3 py-1.5 rounded bg-[#8A2844] border border-[#E2C285] text-xs text-white">Add</button>
+              </form>
+            </GrimoireCard>
+            <GrimoireCard title="Notes">
+              <textarea rows={7} value={note} onChange={(e) => setData((p) => ({ ...p, tabNotes: { ...(p.tabNotes || {}), [tab.id]: e.target.value } }))}
+                className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs font-sans text-[#F7EFE6]" placeholder="Write your notes…" />
+            </GrimoireCard>
+          </div>
         </div>
       );
     }
 
     function App() {
       const [data, setData] = useState(loadData);
-      const [activeTab, setActiveTab] = useState('home');
-      const bgImgInputRef = useRef(null);
+      const [activeTab, setActiveTab] = useState('cover'); // Opens straight to the Planner Cover!
 
       useEffect(() => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }, [data]);
 
-      const globalBg = data.globalBg || '#1F1526';
-      const globalBgImage = data.globalBgImage || '';
-      const showEditTools = typeof data.showEditTools === 'boolean' ? data.showEditTools : true;
-      const darkPage = isDarkColor(globalBg) || !!globalBgImage;
-      const pageFontColor = data.globalFontColor || (darkPage ? '#FAF6FC' : '#231F1D');
-      const cardFontColor = data.globalCardFontColor || '#EDE6F2';
       const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
-      const currentTabObj = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
-
-      const headerHandler = (tabId, nextHeaders) => {
-        setData((p) => ({
-          ...p,
-          tabHeaders: { ...(p.tabHeaders || {}), [tabId]: nextHeaders },
-        }));
-      };
-
-      const photoHandlers = {
-        onAdd: (tabId, photo) => setData((p) => ({
-          ...p,
-          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: [photo, ...(p.tabPhotos?.[tabId] || [])] },
-        })),
-        onUpdate: (tabId, photoId, patch) => setData((p) => ({
-          ...p,
-          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: (p.tabPhotos?.[tabId] || []).map((ph) => (ph.id === photoId ? { ...ph, ...patch } : ph)) },
-        })),
-        onDelete: (tabId, photoId) => setData((p) => ({
-          ...p,
-          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: (p.tabPhotos?.[tabId] || []).filter((ph) => ph.id !== photoId) },
-        })),
-        onReorder: (tabId, fromIdx, toIdx) => setData((p) => ({
-          ...p,
-          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: moveArrayItem(p.tabPhotos?.[tabId] || [], fromIdx, toIdx) },
-        })),
-      };
-
-      const handleBgImagePick = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const { src } = await compressImageFile(file, 1400, 0.72);
-          setData((p) => ({ ...p, globalBgImage: src }));
-        } catch (err) {
-          alert('Could not set wallpaper photo.');
-        } finally {
-          e.target.value = '';
-        }
-      };
-
-      const exportBackup = () => {
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url;
-        a.download = `2027-life-board-backup.json`;
-        a.click(); URL.revokeObjectURL(url);
-      };
+      const currentTab = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
 
       return (
-        <div
-          className="min-h-screen flex flex-col transition-colors duration-200"
-          style={{
-            fontFamily: activeFontCss,
-            backgroundColor: globalBg,
-            color: pageFontColor,
-            backgroundImage: globalBgImage ? `linear-gradient(rgba(20,16,28,0.45), rgba(20,16,28,0.45)), url(${globalBgImage})` : 'none',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundAttachment: 'fixed',
-          }}
-        >
+        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', fontFamily: activeFontCss }}>
           <div className="romantasy-starfield" aria-hidden="true" />
-          <header className="relative z-10 bg-[#181020]/95 border-b border-[#E2C285]/70 px-2 pt-2 pb-1.5 font-sans shadow-lg">
-            <div className="max-w-[1400px] mx-auto space-y-1">
-              {[1, 2, 3].map((rowNum) => (
-                <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-9 gap-1">
-                  {ALL_TABS.filter((t) => t.row === rowNum).map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
-                        className={`px-1.5 py-1.5 rounded-sm text-[11px] flex items-center justify-center gap-1 border transition truncate ${
-                          isActive ? 'bg-[#3C2D4D] border-[#C9A96E] text-[#FAF6FC] font-semibold' : 'bg-[#1D1726] border-[#3E324D] text-[#C8B6E2] hover:bg-[#2A2036]'
-                        }`}>
-                        <span>{tab.icon}</span>
-                        <span className="truncate">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 px-1 text-[11px] text-[#C8B6E2]">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#C9A96E] font-serif-editorial italic">My 2027 Life Board</span>
-                  <button
-                    type="button"
-                    onClick={() => setData((d) => ({ ...d, showEditTools: !showEditTools }))}
-                    className={`px-2.5 py-0.5 rounded-full border text-[10px] font-medium transition ${
-                      showEditTools
-                        ? 'bg-[#7A2032] border-[#C9A96E] text-white'
-                        : 'bg-[#1B1524] border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#2A2036]'
-                    }`}
-                  >
-                    {showEditTools ? '👁 Hide Editing Items' : '✎ Show Editing Items'}
-                  </button>
-                </div>
-                {showEditTools && (
-                  <button type="button" onClick={exportBackup} className="px-2.5 py-0.5 rounded border border-[#C9A96E]/70 text-[#C9A96E] hover:bg-[#7A2032] hover:text-white text-[10px]">
-                    Export JSON Backup
-                  </button>
-                )}
-              </div>
-
-              {showEditTools && (
-                <div className="flex flex-wrap items-center gap-2.5 pt-1.5 px-1 text-[11px] text-[#C8B6E2] border-t border-[#3E324D]/60">
-                  <select value={data.globalFont} onChange={(e) => setData((p) => ({ ...p, globalFont: e.target.value }))}
-                    className="bg-[#120E18] border border-[#524364] rounded px-2 py-0.5 text-[10px] text-[#EDE6F2]">
-                    {FONT_OPTIONS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
-                  </select>
-
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-[#A99BB8]">Text:</span>
-                    {FONT_COLOR_PRESETS.map((p) => (
-                      <button
-                        key={p.hex}
-                        type="button"
-                        title={`Text: ${p.label}`}
-                        onClick={() => setData((d) => ({ ...d, globalFontColor: p.hex, globalCardFontColor: p.hex }))}
-                        className={`w-4 h-4 rounded-full border ${data.globalFontColor?.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
-                        style={{ backgroundColor: p.hex }}
-                      />
-                    ))}
-                    <input
-                      type="color"
-                      title="Custom font color"
-                      value={pageFontColor}
-                      onChange={(e) => setData((d) => ({ ...d, globalFontColor: e.target.value, globalCardFontColor: e.target.value }))}
-                      className="w-5 h-5 rounded cursor-pointer border-0 bg-transparent ml-0.5"
-                    />
-                    {data.globalFontColor && (
-                      <button
-                        type="button"
-                        title="Reset font color to auto"
-                        onClick={() => setData((d) => ({ ...d, globalFontColor: '', globalCardFontColor: '' }))}
-                        className="px-1 py-0.5 rounded bg-[#3C2D4D] text-[#C8B6E2] text-[9px]"
-                      >
-                        Auto
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-[#A99BB8]">BG:</span>
-                    {BG_PRESETS.map((p) => (
-                      <button
-                        key={p.hex}
-                        type="button"
-                        title={`BG: ${p.label}`}
-                        onClick={() => setData((d) => ({ ...d, globalBg: p.hex, globalBgImage: '' }))}
-                        className={`w-4 h-4 rounded-full border ${!globalBgImage && globalBg.toLowerCase() === p.hex.toLowerCase() ? 'border-[#C9A96E] scale-125' : 'border-white/30'}`}
-                        style={{ backgroundColor: p.hex }}
-                      />
-                    ))}
-                    <input
-                      type="color"
-                      title="Custom background color"
-                      value={globalBg}
-                      onChange={(e) => setData((d) => ({ ...d, globalBg: e.target.value, globalBgImage: '' }))}
-                      className="w-5 h-5 rounded cursor-pointer border-0 bg-transparent ml-0.5"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => bgImgInputRef.current?.click()}
-                      className="ml-1 px-2 py-0.5 rounded border border-[#C9A96E]/70 bg-[#1B1524] text-[#C9A96E] text-[10px]"
-                    >
-                      🖼️ BG Pic
-                    </button>
-                    {globalBgImage && (
-                      <button
-                        type="button"
-                        onClick={() => setData((d) => ({ ...d, globalBgImage: '' }))}
-                        className="px-1.5 py-0.5 rounded bg-[#7A2032] text-white text-[10px]"
-                      >
-                        ✕
-                      </button>
-                    )}
-                    <input ref={bgImgInputRef} type="file" accept="image/*" onChange={handleBgImagePick} className="hidden" />
-                  </div>
-                </div>
-              )}
-            </div>
-          </header>
-
-          <main className="relative z-10 flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
-            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
-            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} headerHandler={headerHandler} pageFontColor={pageFontColor} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
-            {activeTab === 'studio' && (
-              <DesignStudio
-                items={data.studioItems || []}
-                setItems={(updater) => setData((p) => ({ ...p, studioItems: typeof updater === 'function' ? updater(p.studioItems || []) : updater }))}
-                bg={data.studioBg || '#F5F1EB'}
-                setBg={(c) => setData((p) => ({ ...p, studioBg: c }))}
-                pageFontColor={pageFontColor}
-                showEditTools={showEditTools}
-              />
-            )}
-            {activeTab === 'books' && <BooksHubView data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
-            {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && activeTab !== 'books' && (
-              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />
+          {/* Main Workspace */}
+          <main className="relative z-10 flex-1 p-3 md:p-6 pr-11 max-w-[1300px] mx-auto w-full">
+            {activeTab === 'cover' && <CoverView data={data} setData={setData} onOpenPlanner={() => setActiveTab('calendar')} />}
+            {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
+            {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
+            {activeTab === 'books' && <BooksHubView data={data} setData={setData} />}
+            {activeTab === 'dump' && <RabbitHoleView data={data} setData={setData} />}
+            {activeTab === 'studio' && <DesignStudioView data={data} setData={setData} />}
+            {activeTab === 'home' && <GenericSection tab={currentTab} data={data} setData={setData} />}
+            {!['cover','calendar','vision','books','dump','studio','home'].includes(activeTab) && (
+              <GenericSection tab={currentTab} data={data} setData={setData} />
             )}
           </main>
+
+          {/* Smart Side Tabs (Fixed right edge, accessible on EVERY page for instant switching) */}
+          <aside className="fixed right-0 top-0 bottom-0 z-40 w-9 bg-[#120B1A]/95 border-l border-[#E2C285]/60 flex flex-col items-center py-2 overflow-y-auto gap-1 shadow-2xl">
+            {ALL_TABS.map((t) => {
+              const active = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  title={t.label}
+                  onClick={() => setActiveTab(t.id)}
+                  className={`smart-side-tab w-full py-2 text-[9px] font-cinzel tracking-[0.12em] uppercase flex items-center justify-center gap-0.5 border-y border-transparent ${
+                    active
+                      ? 'bg-[#8A2844] text-[#FAF6FC] border-[#E2C285] font-semibold'
+                      : 'text-[#C8B6E2] hover:bg-[#2A1B36] hover:text-[#E2C285]'
+                  }`}
+                >
+                  <span>{t.icon}</span>
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </aside>
         </div>
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
 </body>
 </html>
