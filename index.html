@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -19,17 +19,15 @@
 
   <style>
     :root {
-      --linen: #F5F1EB;
+      --linen: #1F1526;
       --oatmeal: #EAE4DA;
       --parchment: #FBF9F6;
       --taupe-border: #D8CFC2;
-      --ink: #231F1D;
+      --ink: #F7EFE6;
       --muted-ink: #736A61;
-      --gold: #C9A96E;
+      --gold: #E2C285;
       --lilac: #C8B6E2;
-      --crimson-seal: #7A2032;
-      --custom-font-color: #231F1D;
-      --custom-card-font-color: #EDE6F2;
+      --crimson-seal: #8A2844;
     }
 
     body {
@@ -59,6 +57,77 @@
 
     .wax-seal-btn { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .wax-seal-btn:active { transform: scale(0.9); }
+
+    .drag-handle { cursor: grab; touch-action: none; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #C9A96E; }
+    .drop-target { outline: 2px solid #C9A96E !important; background-color: rgba(201,169,110,0.08) !important; }
+  
+    /* --- ROMANTASY OVERHAUL --- */
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    @keyframes starDrift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      25% { opacity: 0.65; }
+      75% { opacity: 0.45; }
+      100% { transform: translateY(-60px) translateX(12px); opacity: 0; }
+    }
+    .romantasy-glow {
+      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(212, 175, 114, 0.45), 0 12px 32px rgba(20, 8, 30, 0.35), 0 0 24px rgba(190, 120, 160, 0.14);
+    }
+    .romantasy-arch {
+      position: relative;
+      border-top-left-radius: 150px;
+      border-top-right-radius: 150px;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      box-shadow: inset 0 0 26px rgba(235, 195, 220, 0.18), 0 12px 26px rgba(18, 10, 26, 0.28);
+    }
+    .romantasy-arch::before {
+      content: '✦';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #E2C285;
+      font-size: 13px;
+      text-shadow: 0 0 8px rgba(226, 194, 133, 0.85);
+      pointer-events: none;
+    }
+    .romantasy-starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(226, 194, 133, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(230, 195, 225, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 64% 24%, rgba(226, 194, 133, 0.6), transparent),
+        radial-gradient(1px 1px at 82% 58%, rgba(230, 195, 225, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.45), transparent),
+        radial-gradient(1px 1px at 91% 14%, rgba(255, 240, 220, 0.55), transparent);
+    }
+    .romantasy-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #E2C285;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      opacity: 0.85;
+      margin: 6px 0 10px;
+    }
+    .romantasy-divider::before,
+    .romantasy-divider::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(226, 194, 133, 0.7), transparent);
+    }
+
   </style>
 </head>
 <body>
@@ -73,6 +142,7 @@
       { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
       { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
       { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
+      { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
       { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
       { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
       { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
@@ -111,14 +181,14 @@
     ];
 
     const BG_PRESETS = [
-      { hex: '#F5F1EB', label: 'Linen' },
-      { hex: '#EAE4DA', label: 'Oatmeal' },
+      { hex: '#1F1526', label: 'Velvet Dusk' },
+      { hex: '#140F1C', label: 'Starlit Night' },
+      { hex: '#2D1724', label: 'Rose Velvet' },
+      { hex: '#19222C', label: 'Night Court' },
+      { hex: '#1B2621', label: 'Faerie Moss' },
+      { hex: '#F6EFE8', label: 'Warm Parchment' },
+      { hex: '#EFE4EA', label: 'Blush Vellum' },
       { hex: '#E8DFEE', label: 'Lilac Mist' },
-      { hex: '#DCE5DC', label: 'Sage' },
-      { hex: '#1B1524', label: 'Midnight' },
-      { hex: '#14101C', label: 'Obsidian' },
-      { hex: '#2D1A22', label: 'Burgundy' },
-      { hex: '#1A242D', label: 'Slate Blue' },
     ];
 
     const STUDIO_COLORS = [
@@ -151,25 +221,27 @@
       { id: 'a8', name: 'Screen-Free Wind Down', icon: '🌙' },
     ];
 
+    // Separate Home Maintenance, People, and Pets categories (25 total tabs)
     const ALL_TABS = [
       { id: 'home', label: 'Home', icon: '✨', row: 1, tint: 'amethyst', desc: 'Daily overview, to-dos, rituals, and Chambers.' },
+      { id: 'home-maintenance', label: 'Home Maint.', icon: '🛠️', row: 1, tint: 'amber', desc: 'Seasonal upkeep, repairs, utility shutoffs, and warranties.' },
       { id: 'calendar', label: 'Calendar', icon: '📅', row: 1, tint: 'sapphire', desc: '2027 months, moon phases, and key dates.' },
       { id: 'daily-tracker', label: 'Daily Tracker', icon: '📊', row: 1, tint: 'amethyst', desc: 'Monthly activity matrix & energy log.' },
       { id: 'books', label: 'Books', icon: '📚', row: 1, tint: 'emerald', desc: 'Reading shelf, TBR, ratings, and quotes.' },
       { id: 'log', label: 'Log', icon: '📓', row: 1, tint: 'amber', desc: 'Daily journal lines and musings.' },
       { id: 'health', label: 'Health', icon: '❤️‍🩹', row: 1, tint: 'crimson', desc: 'Symptoms, meds, energy, and wellness.' },
       { id: 'therapy', label: 'Therapy', icon: '🌿', row: 1, tint: 'emerald', desc: 'Session notes, reflections, and tools.' },
-      { id: 'appts', label: 'Appts', icon: '🗓️', row: 1, tint: 'sapphire', desc: 'Upcoming appointments & prep notes.' },
 
-      { id: 'pets', label: 'Pets', icon: '🐾', row: 2, tint: 'amber', desc: 'Vet visits, feeding, meds, and care.' },
-      { id: 'us-family', label: 'Us & Family', icon: '💜', row: 2, tint: 'amethyst', desc: 'Dates, gifts, plans, and memories.' },
+      { id: 'appts', label: 'Appts', icon: '🗓️', row: 2, tint: 'sapphire', desc: 'Upcoming appointments & prep notes.' },
+      { id: 'people', label: 'People', icon: '💜', row: 2, tint: 'amethyst', desc: 'Family, spouse, birthdays, gifts, and plans.' },
+      { id: 'pets', label: 'Pets', icon: '🐾', row: 2, tint: 'amber', desc: 'Vet visits, feeding, litter, meds, and daily care.' },
       { id: 'finance', label: 'Finance', icon: '💰', row: 2, tint: 'emerald', desc: 'Bills, subscriptions, and sinking funds.' },
-      { id: 'binder', label: 'Binder', icon: '🗂️', row: 2, tint: 'amber', desc: 'Homeowner records, warranties, paint codes.' },
+      { id: 'binder', label: 'Binder', icon: '🗂️', row: 2, tint: 'amber', desc: 'Homeowner records, paint codes, and manuals.' },
       { id: 'reset', label: 'Reset', icon: '🔄', row: 2, tint: 'sapphire', desc: 'Weekly & monthly home/life resets.' },
       { id: 'recipes', label: 'Recipes', icon: '🍳', row: 2, tint: 'crimson', desc: 'Saved meals, ingredients, and grocery notes.' },
       { id: 'travel', label: 'Travel', icon: '✈️', row: 2, tint: 'sapphire', desc: 'Itineraries, packing lists, and bookings.' },
-      { id: 'projects', label: 'Projects', icon: '🎨', row: 2, tint: 'amethyst', desc: 'DIY, creative ideas, and active builds.' },
 
+      { id: 'projects', label: 'Projects', icon: '🎨', row: 3, tint: 'amethyst', desc: 'DIY, creative ideas, and active builds.' },
       { id: 'wishlist', label: 'Wishlist', icon: '🛍️', row: 3, tint: 'crimson', desc: 'Saved wants, gift ideas, and links.' },
       { id: 'media', label: 'Media', icon: '🎬', row: 3, tint: 'sapphire', desc: 'Movies, shows, podcasts, and playlists.' },
       { id: 'work', label: 'Work', icon: '💼', row: 3, tint: 'amber', desc: 'Tasks, deadlines, and admin.' },
@@ -181,11 +253,12 @@
     ];
 
     const DEFAULT_CHAMBERS = [
+      { id: 'home-maintenance', title: 'Home Maintenance', description: 'Seasonal upkeep, repairs, shutoffs, and warranties.', tint: 'amber', badge: 'Open Chamber' },
+      { id: 'people', title: 'People', description: 'Family, spouse, birthdays, and dates to remember.', tint: 'amethyst', badge: 'Open Chamber' },
+      { id: 'pets', title: 'Pets', description: 'Vet visits, meds, litter, food, and daily care.', tint: 'amber', badge: 'Open Chamber' },
       { id: 'books', title: 'Books', description: 'Reading shelf, TBR, ratings, and quotes.', tint: 'emerald', badge: 'Open Chamber' },
       { id: 'health', title: 'Health & Mind', description: 'Body, rest, symptoms, and appointments.', tint: 'crimson', badge: 'Open Chamber' },
       { id: 'therapy', title: 'Therapy', description: 'Session notes, prompts, and reflections.', tint: 'emerald', badge: 'Open Chamber' },
-      { id: 'pets', title: 'Pets', description: 'Vet visits, meds, and daily pet care.', tint: 'amber', badge: 'Open Chamber' },
-      { id: 'us-family', title: 'Us & Family', description: 'Family, spouse, and dates to remember.', tint: 'amethyst', badge: 'Open Chamber' },
       { id: 'finance', title: 'Finance', description: 'Bills, subscriptions, and sinking funds.', tint: 'emerald', badge: 'Open Chamber' },
       { id: 'recipes', title: 'Recipes & Home', description: 'Meals, groceries, and home upkeep.', tint: 'crimson', badge: 'Open Chamber' },
       { id: 'travel', title: 'Travel & Wishlist', description: 'Getaways, packing, and saved wants.', tint: 'sapphire', badge: 'Open Chamber' },
@@ -201,11 +274,44 @@
       { id: 'st-key', kind: 'sticker', char: '🗝️', x: 240, y: 170, size: 44, rotation: 15 },
     ];
 
+    const DEFAULT_TAB_HEADERS = {
+      'home-maintenance': [
+        {
+          id: 'hm-h1',
+          title: 'Seasonal Home Upkeep',
+          subheaders: [
+            { id: 'hm-sh1', title: 'Winter & Spring Checklist' },
+            { id: 'hm-sh2', title: 'Utilities, Shutoffs & Warranties' },
+          ],
+        },
+      ],
+      people: [
+        {
+          id: 'pp-h1',
+          title: 'Family & Spouse',
+          subheaders: [
+            { id: 'pp-sh1', title: 'Birthdays & Anniversaries' },
+            { id: 'pp-sh2', title: 'Gift Ideas & Plans' },
+          ],
+        },
+      ],
+      pets: [
+        {
+          id: 'pt-h1',
+          title: 'Cat Care & Vet',
+          subheaders: [
+            { id: 'pt-sh1', title: 'Vet Visits & Vaccines' },
+            { id: 'pt-sh2', title: 'Food, Litter & Treats' },
+          ],
+        },
+      ],
+    };
+
     const DEFAULT_DATA = {
-      globalFont: 'playfair',
+      globalFont: 'cormorant',
       globalFontColor: '',
       globalCardFontColor: '',
-      globalBg: '#F5F1EB',
+      globalBg: '#1F1526',
       globalBgImage: '',
       showEditTools: true,
       trackerMonth: 'January 2027',
@@ -227,12 +333,21 @@
         { id: 'r4', label: 'Walk / Stretch', icon: '🌿', done: false },
       ],
       chambers: DEFAULT_CHAMBERS,
+      tabHeaders: DEFAULT_TAB_HEADERS,
       tabNotes: {},
       tabChecklists: {},
       tabPhotos: {},
       studioItems: DEFAULT_STUDIO_ITEMS,
       studioBg: '#F5F1EB',
     };
+
+    function moveArrayItem(arr, fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length) return arr;
+      const next = [...arr];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    }
 
     function isDarkColor(hex) {
       if (!hex || typeof hex !== 'string' || !hex.startsWith('#')) return false;
@@ -293,11 +408,21 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return DEFAULT_DATA;
         const parsed = JSON.parse(raw);
+        // Ensure new separate chambers exist if upgrading from an older save
+        let chambers = Array.isArray(parsed.chambers) && parsed.chambers.length ? [...parsed.chambers] : [...DEFAULT_CHAMBERS];
+        chambers = chambers.filter((c) => c.id !== 'us-family');
+        ['home-maintenance', 'people', 'pets'].forEach((reqId) => {
+          if (!chambers.some((c) => c.id === reqId)) {
+            const def = DEFAULT_CHAMBERS.find((d) => d.id === reqId);
+            if (def) chambers.unshift(def);
+          }
+        });
         return {
           ...DEFAULT_DATA,
           ...parsed,
           showEditTools: typeof parsed.showEditTools === 'boolean' ? parsed.showEditTools : true,
-          chambers: Array.isArray(parsed.chambers) && parsed.chambers.length ? parsed.chambers : DEFAULT_CHAMBERS,
+          chambers,
+          tabHeaders: { ...DEFAULT_TAB_HEADERS, ...(parsed.tabHeaders || {}) },
           trackerActivities: Array.isArray(parsed.trackerActivities) && parsed.trackerActivities.length ? parsed.trackerActivities : DEFAULT_TRACKER_ACTIVITIES,
           trackerChecks: parsed.trackerChecks || {},
           energyLogs: Array.isArray(parsed.energyLogs) && parsed.energyLogs.length ? parsed.energyLogs : DEFAULT_DATA.energyLogs,
@@ -327,10 +452,10 @@
     function GrimoireBox({ title, subtitle, children, className = '', rightSlot = null, fontColor = '#EDE6F2' }) {
       return (
         <div
-          className={`relative rounded-md p-5 shadow-lg ${className}`}
+          className={`relative rounded-lg p-5 romantasy-glow ${className}`}
           style={{
-            background: 'linear-gradient(160deg, rgba(27,21,36,0.95) 0%, rgba(20,16,28,0.95) 100%)',
-            border: '1px solid #C9A96E',
+            background: 'linear-gradient(160deg, rgba(35,23,46,0.92) 0%, rgba(20,13,28,0.95) 100%)',
+            border: '1px solid rgba(226,194,133,0.78)',
             boxShadow: 'inset 0 0 0 3px #1B1524, inset 0 0 0 4px #524364, 0 10px 24px rgba(18,12,24,0.2)',
             color: fontColor,
           }}
@@ -349,10 +474,174 @@
       );
     }
 
-    /* ---------------- UNIVERSAL PHOTO GALLERY (WORKS ON ANY TAB) ---------------- */
-    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, title = 'Photos', cardFontColor, showEditTools }) {
+    /* ---------------- EDITABLE & DRAGGABLE HEADERS / SUBHEADERS ---------------- */
+    function HeadersBlock({ tabId, headers = [], onChange, showEditTools, pageFontColor, cardFontColor }) {
+      const [newHeaderTitle, setNewHeaderTitle] = useState('');
+      const [newSubTitles, setNewSubTitles] = useState({});
+      const [dragHIdx, setDragHIdx] = useState(null);
+      const [overHIdx, setOverHIdx] = useState(null);
+      const [dragSub, setDragSub] = useState(null); // { hId, sIdx }
+
+      const addHeader = (e) => {
+        e.preventDefault();
+        if (!newHeaderTitle.trim()) return;
+        onChange(tabId, [...headers, { id: 'h-' + Date.now(), title: newHeaderTitle.trim(), subheaders: [] }]);
+        setNewHeaderTitle('');
+      };
+
+      const updateHeader = (hId, title) => {
+        onChange(tabId, headers.map((h) => (h.id === hId ? { ...h, title } : h)));
+      };
+
+      const deleteHeader = (hId) => {
+        onChange(tabId, headers.filter((h) => h.id !== hId));
+      };
+
+      const addSubheader = (hId, e) => {
+        e.preventDefault();
+        const text = (newSubTitles[hId] || '').trim();
+        if (!text) return;
+        onChange(tabId, headers.map((h) => (
+          h.id === hId ? { ...h, subheaders: [...(h.subheaders || []), { id: 'sh-' + Date.now(), title: text }] } : h
+        )));
+        setNewSubTitles((p) => ({ ...p, [hId]: '' }));
+      };
+
+      const updateSubheader = (hId, sId, title) => {
+        onChange(tabId, headers.map((h) => (
+          h.id === hId ? { ...h, subheaders: (h.subheaders || []).map((s) => (s.id === sId ? { ...s, title } : s)) } : h
+        )));
+      };
+
+      const deleteSubheader = (hId, sId) => {
+        onChange(tabId, headers.map((h) => (
+          h.id === hId ? { ...h, subheaders: (h.subheaders || []).filter((s) => s.id !== sId) } : h
+        )));
+      };
+
+      const reorderHeader = (from, to) => onChange(tabId, moveArrayItem(headers, from, to));
+      const reorderSubheader = (hId, from, to) => {
+        onChange(tabId, headers.map((h) => (
+          h.id === hId ? { ...h, subheaders: moveArrayItem(h.subheaders || [], from, to) } : h
+        )));
+      };
+
+      if (!showEditTools && headers.length === 0) return null;
+
+      return (
+        <div className="space-y-3 font-sans">
+          {headers.map((h, hIdx) => (
+            <div
+              key={h.id}
+              draggable={showEditTools}
+              onDragStart={() => setDragHIdx(hIdx)}
+              onDragOver={(e) => { e.preventDefault(); setOverHIdx(hIdx); }}
+              onDragLeave={() => setOverHIdx(null)}
+              onDrop={() => {
+                if (dragHIdx !== null && dragHIdx !== hIdx) reorderHeader(dragHIdx, hIdx);
+                setDragHIdx(null); setOverHIdx(null);
+              }}
+              className={`rounded-md p-3.5 border border-[#C9A96E]/60 transition ${dragHIdx === hIdx ? 'dragging-card' : ''} ${overHIdx === hIdx && dragHIdx !== hIdx ? 'drop-target' : ''}`}
+              style={{ background: 'rgba(27,21,36,0.9)', color: cardFontColor }}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                {showEditTools && <span className="drag-handle text-[#C9A96E] text-sm px-1" title="Drag to reorder header">⋮⋮</span>}
+                {showEditTools ? (
+                  <input
+                    type="text"
+                    value={h.title}
+                    onChange={(e) => updateHeader(h.id, e.target.value)}
+                    className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1 font-serif-editorial italic text-lg focus:outline-none focus:border-[#C9A96E]"
+                    style={{ color: cardFontColor }}
+                  />
+                ) : (
+                  <h3 className="flex-1 font-serif-editorial italic text-lg" style={{ color: cardFontColor }}>{h.title}</h3>
+                )}
+                {showEditTools && (
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => reorderHeader(hIdx, Math.max(0, hIdx - 1))} className="px-1.5 py-0.5 rounded bg-[#14101C] border border-[#524364] text-[10px]">↑</button>
+                    <button type="button" onClick={() => reorderHeader(hIdx, Math.min(headers.length - 1, hIdx + 1))} className="px-1.5 py-0.5 rounded bg-[#14101C] border border-[#524364] text-[10px]">↓</button>
+                    <button type="button" onClick={() => deleteHeader(h.id)} className="px-1.5 py-0.5 rounded bg-[#7A2032] text-white text-[10px]">✕</button>
+                  </div>
+                )}
+              </div>
+
+              {/* Subheaders list */}
+              <div className="pl-5 space-y-1.5">
+                {(h.subheaders || []).map((s, sIdx) => (
+                  <div
+                    key={s.id}
+                    draggable={showEditTools}
+                    onDragStart={(e) => { e.stopPropagation(); setDragSub({ hId: h.id, sIdx }); }}
+                    onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                    onDrop={(e) => {
+                      e.stopPropagation();
+                      if (dragSub && dragSub.hId === h.id && dragSub.sIdx !== sIdx) reorderSubheader(h.id, dragSub.sIdx, sIdx);
+                      setDragSub(null);
+                    }}
+                    className="flex items-center gap-2"
+                  >
+                    {showEditTools && <span className="drag-handle text-[#C8B6E2] text-xs" title="Drag subheader">⋮</span>}
+                    {showEditTools ? (
+                      <input
+                        type="text"
+                        value={s.title}
+                        onChange={(e) => updateSubheader(h.id, s.id, e.target.value)}
+                        className="flex-1 bg-[#120E18] border border-[#3E324D] rounded px-2 py-1 text-xs focus:outline-none focus:border-[#C9A96E]"
+                        style={{ color: cardFontColor }}
+                      />
+                    ) : (
+                      <h4 className="flex-1 text-xs uppercase tracking-wider opacity-90" style={{ color: '#C9A96E' }}>• {s.title}</h4>
+                    )}
+                    {showEditTools && (
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => reorderSubheader(h.id, sIdx, Math.max(0, sIdx - 1))} className="px-1 py-0.5 rounded bg-[#14101C] border border-[#3E324D] text-[9px]">↑</button>
+                        <button type="button" onClick={() => reorderSubheader(h.id, sIdx, Math.min((h.subheaders || []).length - 1, sIdx + 1))} className="px-1 py-0.5 rounded bg-[#14101C] border border-[#3E324D] text-[9px]">↓</button>
+                        <button type="button" onClick={() => deleteSubheader(h.id, s.id)} className="px-1 py-0.5 rounded bg-[#7A2032]/80 text-white text-[9px]">✕</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {showEditTools && (
+                  <form onSubmit={(e) => addSubheader(h.id, e)} className="flex gap-1.5 pt-1">
+                    <input
+                      type="text"
+                      value={newSubTitles[h.id] || ''}
+                      onChange={(e) => setNewSubTitles((p) => ({ ...p, [h.id]: e.target.value }))}
+                      placeholder="Add subheader…"
+                      className="flex-1 bg-[#120E18] border border-[#3E324D] rounded px-2 py-1 text-[11px]"
+                      style={{ color: cardFontColor }}
+                    />
+                    <button type="submit" className="px-2.5 py-1 rounded bg-[#3C2D4D] border border-[#C9A96E]/60 text-[10px] text-[#FAF6FC]">+ Subheader</button>
+                  </form>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {showEditTools && (
+            <form onSubmit={addHeader} className="flex gap-2">
+              <input
+                type="text"
+                value={newHeaderTitle}
+                onChange={(e) => setNewHeaderTitle(e.target.value)}
+                placeholder="Add a new header to this category…"
+                className="flex-1 bg-[#1B1524] border border-[#C9A96E]/60 rounded px-3 py-1.5 text-xs focus:outline-none"
+                style={{ color: cardFontColor }}
+              />
+              <button type="submit" className="px-3.5 py-1.5 rounded bg-[#7A2032] border border-[#C9A96E] text-xs text-white font-medium">+ Add Header</button>
+            </form>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- UNIVERSAL PHOTO GALLERY (DRAG & REORDER) ---------------- */
+    function PhotoGallery({ tabId, photos = [], onAdd, onUpdate, onDelete, onReorder, title = 'Photos', cardFontColor, showEditTools }) {
       const fileRef = useRef(null);
       const [uploading, setUploading] = useState(false);
+      const [dragIdx, setDragIdx] = useState(null);
 
       const handlePick = async (e) => {
         const files = Array.from(e.target.files || []);
@@ -398,8 +687,18 @@
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 font-sans">
-              {photos.map((ph) => (
-                <div key={ph.id} className="relative group bg-[#120E18] border border-[#524364] rounded-md overflow-hidden">
+              {photos.map((ph, idx) => (
+                <div
+                  key={ph.id}
+                  draggable={showEditTools}
+                  onDragStart={() => setDragIdx(idx)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (dragIdx !== null && dragIdx !== idx) onReorder(tabId, dragIdx, idx);
+                    setDragIdx(null);
+                  }}
+                  className={`relative group bg-[#120E18] border border-[#524364] rounded-md overflow-hidden ${dragIdx === idx ? 'dragging-card' : ''}`}
+                >
                   <img src={ph.src} alt={ph.caption || ''} className="w-full h-36 object-cover block" />
                   {showEditTools && (
                     <button
@@ -430,7 +729,7 @@
       );
     }
 
-    /* ---------------- DESIGN STUDIO WITH PHOTO UPLOADS ---------------- */
+    /* ---------------- DESIGN STUDIO ---------------- */
     function DesignStudio({ items, setItems, bg, setBg, pageFontColor, showEditTools }) {
       const [selectedId, setSelectedId] = useState(null);
       const [dragging, setDragging] = useState(null);
@@ -471,7 +770,7 @@
           setItems((p) => [...p, { id, kind: 'image', src, x: 60 + Math.random() * 40, y: 60 + Math.random() * 40, w: displayW, h: displayH, radius: 8, borderColor: '#C9A96E', rotation: 0 }]);
           setSelectedId(id);
         } catch (err) {
-          alert('Could not add that picture. Please try a different photo.');
+          alert('Could not add that picture.');
         } finally {
           setUploading(false);
           e.target.value = '';
@@ -666,10 +965,12 @@
       );
     }
 
-    /* ---------------- DAILY TRACKER ---------------- */
-    function DailyTrackerView({ data, setData, photoHandlers, cardFontColor, showEditTools }) {
+    /* ---------------- DAILY TRACKER (DRAG & REORDER ROWS) ---------------- */
+    function DailyTrackerView({ data, setData, photoHandlers, headerHandler, pageFontColor, cardFontColor, showEditTools }) {
       const [newActName, setNewActName] = useState('');
       const [newActIcon, setNewActIcon] = useState('✦');
+      const [dragActIdx, setDragActIdx] = useState(null);
+      const [dragLogIdx, setDragLogIdx] = useState(null);
       const month = data.trackerMonth || 'January 2027';
       const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
@@ -695,12 +996,23 @@
       };
 
       const removeActivity = (id) => setData((p) => ({ ...p, trackerActivities: p.trackerActivities.filter((a) => a.id !== id) }));
+      const reorderActivity = (from, to) => setData((p) => ({ ...p, trackerActivities: moveArrayItem(p.trackerActivities, from, to) }));
       const updateLogRow = (id, patch) => setData((p) => ({ ...p, energyLogs: p.energyLogs.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
       const addLogRow = () => setData((p) => ({ ...p, energyLogs: [...p.energyLogs, { id: 'el' + Date.now(), date: '', win: '', energy: '', notes: '' }] }));
       const deleteLogRow = (id) => setData((p) => ({ ...p, energyLogs: p.energyLogs.filter((r) => r.id !== id) }));
+      const reorderLogRow = (from, to) => setData((p) => ({ ...p, energyLogs: moveArrayItem(p.energyLogs, from, to) }));
 
       return (
         <div className="space-y-6 font-sans" style={{ color: cardFontColor }}>
+          <HeadersBlock
+            tabId="daily-tracker"
+            headers={data.tabHeaders?.['daily-tracker'] || []}
+            onChange={headerHandler}
+            showEditTools={showEditTools}
+            pageFontColor={pageFontColor}
+            cardFontColor={cardFontColor}
+          />
+
           <div className="rounded-md overflow-hidden border border-[#524364] bg-[#16111D] shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#1E1729] border-b border-[#524364]">
               <h2 className="font-serif-editorial text-lg" style={{ color: cardFontColor }}>📊 Monthly Activity Progress Matrix</h2>
@@ -713,19 +1025,32 @@
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="bg-[#1B1524] opacity-90">
-                    <th className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 text-left min-w-[165px]">Activity</th>
+                    <th className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 text-left min-w-[175px]">Activity</th>
                     {days.map((d) => <th key={d} className="border border-[#3E324D] px-1 py-1.5 text-center min-w-[26px] text-[10px] font-normal">{d}</th>)}
                     <th className="border border-[#3E324D] px-2 py-1.5 text-center min-w-[76px] text-[10px]">Total / Streak</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.trackerActivities.map((act) => {
+                  {data.trackerActivities.map((act, aIdx) => {
                     const stats = getStats(act.id);
                     return (
-                      <tr key={act.id}>
-                        <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-3 py-2 font-medium">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate"><span className="mr-1.5">{act.icon}</span>{act.name}</span>
+                      <tr
+                        key={act.id}
+                        draggable={showEditTools}
+                        onDragStart={() => setDragActIdx(aIdx)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => {
+                          if (dragActIdx !== null && dragActIdx !== aIdx) reorderActivity(dragActIdx, aIdx);
+                          setDragActIdx(null);
+                        }}
+                        className={dragActIdx === aIdx ? 'dragging-card' : ''}
+                      >
+                        <td className="sticky left-0 z-10 bg-[#1B1524] border border-[#3E324D] px-2 py-2 font-medium">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="truncate flex items-center gap-1">
+                              {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
+                              <span className="mr-1">{act.icon}</span>{act.name}
+                            </span>
                             {showEditTools && (
                               <button type="button" onClick={() => removeActivity(act.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
                             )}
@@ -771,6 +1096,7 @@
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="bg-[#231926]">
+                    {showEditTools && <th className="border border-[#3E324D] w-7"></th>}
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left w-28">Date</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-left min-w-[180px]">Top Win / Activity Completed</th>
                     <th className="border border-[#3E324D] px-2.5 py-2 text-center w-32">Energy (1–5)</th>
@@ -779,8 +1105,18 @@
                   </tr>
                 </thead>
                 <tbody>
-                  {data.energyLogs.map((row) => (
-                    <tr key={row.id}>
+                  {data.energyLogs.map((row, lIdx) => (
+                    <tr
+                      key={row.id}
+                      draggable={showEditTools}
+                      onDragStart={() => setDragLogIdx(lIdx)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={() => {
+                        if (dragLogIdx !== null && dragLogIdx !== lIdx) reorderLogRow(dragLogIdx, lIdx);
+                        setDragLogIdx(null);
+                      }}
+                    >
+                      {showEditTools && <td className="border border-[#3E324D] text-center drag-handle text-[#C9A96E]">⋮⋮</td>}
                       <td className="border border-[#3E324D] p-1"><input type="text" value={row.date} onChange={(e) => updateLogRow(row.id, { date: e.target.value })} placeholder="Jan 1" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
                       <td className="border border-[#3E324D] p-1"><input type="text" value={row.win} onChange={(e) => updateLogRow(row.id, { win: e.target.value })} placeholder="Win…" className="w-full bg-transparent px-1.5 py-1 text-xs" style={{ color: cardFontColor }} /></td>
                       <td className="border border-[#3E324D] p-1 text-center">
@@ -814,9 +1150,13 @@
       );
     }
 
-    /* ---------------- HOME VIEW ---------------- */
-    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers, showEditTools }) {
+    /* ---------------- HOME VIEW (DRAG & REORDER TODOS, RITUALS, CHAMBERS) ---------------- */
+    function HomeView({ data, setData, openTab, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
       const [newTodo, setNewTodo] = useState('');
+      const [dragTodoIdx, setDragTodoIdx] = useState(null);
+      const [dragRitualIdx, setDragRitualIdx] = useState(null);
+      const [dragChIdx, setDragChIdx] = useState(null);
+
       const today = new Date();
       const weekday = today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
       const dateStr = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -829,7 +1169,12 @@
         setData((p) => ({ ...p, todos: [{ id: 't' + Date.now(), text: newTodo.trim(), due: 'Today', done: false }, ...p.todos] }));
         setNewTodo('');
       };
+      const deleteTodo = (id) => setData((p) => ({ ...p, todos: p.todos.filter((t) => t.id !== id) }));
+      const reorderTodo = (from, to) => setData((p) => ({ ...p, todos: moveArrayItem(p.todos, from, to) }));
+
       const toggleRitual = (id) => setData((p) => ({ ...p, rituals: p.rituals.map((r) => (r.id === id ? { ...r, done: !r.done } : r)) }));
+      const reorderRitual = (from, to) => setData((p) => ({ ...p, rituals: moveArrayItem(p.rituals, from, to) }));
+      const reorderChamber = (from, to) => setData((p) => ({ ...p, chambers: moveArrayItem(p.chambers, from, to) }));
 
       return (
         <div className="space-y-7">
@@ -845,13 +1190,38 @@
             </button>
           </div>
 
+          <HeadersBlock
+            tabId="home"
+            headers={data.tabHeaders?.['home'] || []}
+            onChange={headerHandler}
+            showEditTools={showEditTools}
+            pageFontColor={pageFontColor}
+            cardFontColor={cardFontColor}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <GrimoireBox title="To do" subtitle="Wax-seal completed tasks" fontColor={cardFontColor}>
+            <GrimoireBox title="To do" subtitle="Drag ⋮⋮ to reorder • Wax-seal completed tasks" fontColor={cardFontColor}>
               <ul className="space-y-2.5 mb-4 font-sans">
-                {data.todos.map((item) => (
-                  <li key={item.id} className="flex items-center gap-2.5">
-                    <WaxSealCheckbox checked={item.done} onChange={() => toggleTodo(item.id)} />
-                    <span className={`text-sm ${item.done ? 'line-through opacity-50' : ''}`}>{item.text}</span>
+                {data.todos.map((item, idx) => (
+                  <li
+                    key={item.id}
+                    draggable={showEditTools}
+                    onDragStart={() => setDragTodoIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragTodoIdx !== null && dragTodoIdx !== idx) reorderTodo(dragTodoIdx, idx);
+                      setDragTodoIdx(null);
+                    }}
+                    className={`flex items-center justify-between gap-2 ${dragTodoIdx === idx ? 'dragging-card' : ''}`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
+                      <WaxSealCheckbox checked={item.done} onChange={() => toggleTodo(item.id)} />
+                      <span className={`text-sm truncate ${item.done ? 'line-through opacity-50' : ''}`}>{item.text}</span>
+                    </div>
+                    {showEditTools && (
+                      <button type="button" onClick={() => deleteTodo(item.id)} className="text-[10px] opacity-60 hover:text-[#F2B8C2]">✕</button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -863,14 +1233,26 @@
               )}
             </GrimoireBox>
 
-            <GrimoireBox title="Daily Rituals" fontColor={cardFontColor}>
+            <GrimoireBox title="Daily Rituals" subtitle="Drag to reorder" fontColor={cardFontColor}>
               <div className="grid grid-cols-2 gap-2.5 font-sans">
-                {data.rituals.map((r) => (
-                  <button key={r.id} type="button" onClick={() => toggleRitual(r.id)}
-                    className={`flex items-center gap-2 p-3 rounded border text-left transition ${r.done ? 'bg-[#7A2032]/45 border-[#C9A96E]' : 'bg-[#120E18]/70 border-[#524364]'}`}
-                    style={{ color: cardFontColor }}>
+                {data.rituals.map((r, rIdx) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    draggable={showEditTools}
+                    onDragStart={() => setDragRitualIdx(rIdx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragRitualIdx !== null && dragRitualIdx !== rIdx) reorderRitual(dragRitualIdx, rIdx);
+                      setDragRitualIdx(null);
+                    }}
+                    onClick={() => toggleRitual(r.id)}
+                    className={`flex items-center gap-2 p-3 rounded border text-left transition ${r.done ? 'bg-[#7A2032]/45 border-[#C9A96E]' : 'bg-[#120E18]/70 border-[#524364]'} ${dragRitualIdx === rIdx ? 'dragging-card' : ''}`}
+                    style={{ color: cardFontColor }}
+                  >
+                    {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮</span>}
                     <span>{r.icon}</span>
-                    <span className="text-xs">{r.label}</span>
+                    <span className="text-xs truncate">{r.label}</span>
                   </button>
                 ))}
               </div>
@@ -887,16 +1269,25 @@
           />
 
           <section>
-            <h3 className="italic text-2xl mb-4" style={{ color: pageFontColor }}>The Chambers (Tap any arch to open)</h3>
+            <h3 className="italic text-2xl mb-4" style={{ color: pageFontColor }}>
+              The Chambers {showEditTools ? '(Drag to reorder • Tap to open)' : ''}
+            </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {(data.chambers || []).map((ch) => {
+              {(data.chambers || []).map((ch, cIdx) => {
                 const glass = GLASS_TINTS[ch.tint] || GLASS_TINTS.amethyst;
                 return (
                   <button
                     key={ch.id}
                     type="button"
+                    draggable={showEditTools}
+                    onDragStart={() => setDragChIdx(cIdx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragChIdx !== null && dragChIdx !== cIdx) reorderChamber(dragChIdx, cIdx);
+                      setDragChIdx(null);
+                    }}
                     onClick={() => openTab(ch.id)}
-                    className="text-center rounded-t-[140px] rounded-b-md border border-[#C9A96E]/80 px-4 pt-10 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px]"
+                    className={`text-center romantasy-arch border border-[#E2C285]/80 px-4 pt-11 pb-5 hover:-translate-y-1 active:scale-95 transition flex flex-col items-center justify-between min-h-[175px] ${dragChIdx === cIdx ? 'dragging-card' : ''}`}
                     style={{ background: glass.wash, boxShadow: '0 10px 22px rgba(18,12,24,0.18)', color: cardFontColor }}
                   >
                     <span className="text-[9px] uppercase tracking-[0.18em] text-[#C9A96E] font-sans">{ch.badge || 'Open'}</span>
@@ -912,8 +1303,9 @@
     }
 
     /* ---------------- GENERIC EDITABLE TAB / CHAMBER PAGE ---------------- */
-    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, showEditTools }) {
+    function SectionPage({ tab, data, setData, goHome, pageFontColor, cardFontColor, photoHandlers, headerHandler, showEditTools }) {
       const [newItemText, setNewItemText] = useState('');
+      const [dragIdx, setDragIdx] = useState(null);
       const note = data.tabNotes[tab.id] || '';
       const list = data.tabChecklists[tab.id] || [];
 
@@ -926,6 +1318,7 @@
       };
       const toggleItem = (id) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: list.map((it) => (it.id === id ? { ...it, done: !it.done } : it)) } }));
       const deleteItem = (id) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: list.filter((it) => it.id !== id) } }));
+      const reorderItem = (from, to) => setData((p) => ({ ...p, tabChecklists: { ...p.tabChecklists, [tab.id]: moveArrayItem(list, from, to) } }));
 
       return (
         <div className="space-y-5 font-sans">
@@ -942,13 +1335,33 @@
             </button>
           </div>
 
+          <HeadersBlock
+            tabId={tab.id}
+            headers={data.tabHeaders?.[tab.id] || []}
+            onChange={headerHandler}
+            showEditTools={showEditTools}
+            pageFontColor={pageFontColor}
+            cardFontColor={cardFontColor}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <GrimoireBox title="Checklist" fontColor={cardFontColor}>
+            <GrimoireBox title="Checklist" subtitle={showEditTools ? 'Drag ⋮⋮ to reorder items' : ''} fontColor={cardFontColor}>
               <ul className="space-y-2.5 mb-3">
                 {list.length === 0 && <li className="text-xs opacity-70 italic">No items yet — add your first one below.</li>}
-                {list.map((it) => (
-                  <li key={it.id} className="flex items-center justify-between gap-2">
+                {list.map((it, idx) => (
+                  <li
+                    key={it.id}
+                    draggable={showEditTools}
+                    onDragStart={() => setDragIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragIdx !== null && dragIdx !== idx) reorderItem(dragIdx, idx);
+                      setDragIdx(null);
+                    }}
+                    className={`flex items-center justify-between gap-2 ${dragIdx === idx ? 'dragging-card' : ''}`}
+                  >
                     <div className="flex items-center gap-2 min-w-0">
+                      {showEditTools && <span className="drag-handle text-[#C9A96E] text-xs">⋮⋮</span>}
                       <WaxSealCheckbox checked={it.done} onChange={() => toggleItem(it.id)} />
                       <span className={`text-xs truncate ${it.done ? 'line-through opacity-50' : ''}`}>{it.text}</span>
                     </div>
@@ -995,7 +1408,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }, [data]);
 
-      const globalBg = data.globalBg || '#F5F1EB';
+      const globalBg = data.globalBg || '#1F1526';
       const globalBgImage = data.globalBgImage || '';
       const showEditTools = typeof data.showEditTools === 'boolean' ? data.showEditTools : true;
       const darkPage = isDarkColor(globalBg) || !!globalBgImage;
@@ -1003,6 +1416,13 @@
       const cardFontColor = data.globalCardFontColor || '#EDE6F2';
       const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
       const currentTabObj = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+
+      const headerHandler = (tabId, nextHeaders) => {
+        setData((p) => ({
+          ...p,
+          tabHeaders: { ...(p.tabHeaders || {}), [tabId]: nextHeaders },
+        }));
+      };
 
       const photoHandlers = {
         onAdd: (tabId, photo) => setData((p) => ({
@@ -1016,6 +1436,10 @@
         onDelete: (tabId, photoId) => setData((p) => ({
           ...p,
           tabPhotos: { ...(p.tabPhotos || {}), [tabId]: (p.tabPhotos?.[tabId] || []).filter((ph) => ph.id !== photoId) },
+        })),
+        onReorder: (tabId, fromIdx, toIdx) => setData((p) => ({
+          ...p,
+          tabPhotos: { ...(p.tabPhotos || {}), [tabId]: moveArrayItem(p.tabPhotos?.[tabId] || [], fromIdx, toIdx) },
         })),
       };
 
@@ -1053,11 +1477,11 @@
             backgroundAttachment: 'fixed',
           }}
         >
-          {/* All 23 Tabs + Design Studio + Toggleable Editing Toolbar */}
-          <header className="bg-[#16111D]/95 border-b border-[#C9A96E] px-2 pt-2 pb-1.5 font-sans">
+          <div className="romantasy-starfield" aria-hidden="true" />
+          <header className="relative z-10 bg-[#181020]/95 border-b border-[#E2C285]/70 px-2 pt-2 pb-1.5 font-sans shadow-lg">
             <div className="max-w-[1400px] mx-auto space-y-1">
               {[1, 2, 3].map((rowNum) => (
-                <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-8 gap-1">
+                <div key={rowNum} className="grid grid-cols-4 sm:grid-cols-9 gap-1">
                   {ALL_TABS.filter((t) => t.row === rowNum).map((tab) => {
                     const isActive = activeTab === tab.id;
                     return (
@@ -1073,7 +1497,6 @@
                 </div>
               ))}
 
-              {/* Always-visible slim bar with the Hide / Show Editing button */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 px-1 text-[11px] text-[#C8B6E2]">
                 <div className="flex items-center gap-2">
                   <span className="text-[#C9A96E] font-serif-editorial italic">My 2027 Life Board</span>
@@ -1096,7 +1519,6 @@
                 )}
               </div>
 
-              {/* Collapsible Editing Toolbar */}
               {showEditTools && (
                 <div className="flex flex-wrap items-center gap-2.5 pt-1.5 px-1 text-[11px] text-[#C8B6E2] border-t border-[#3E324D]/60">
                   <select value={data.globalFont} onChange={(e) => setData((p) => ({ ...p, globalFont: e.target.value }))}
@@ -1177,9 +1599,9 @@
             </div>
           </header>
 
-          <main className="flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
-            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} showEditTools={showEditTools} />}
-            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
+          <main className="relative z-10 flex-1 max-w-[1400px] mx-auto w-full p-4 md:p-6">
+            {activeTab === 'home' && <HomeView data={data} setData={setData} openTab={setActiveTab} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />}
+            {activeTab === 'daily-tracker' && <DailyTrackerView data={data} setData={setData} photoHandlers={photoHandlers} headerHandler={headerHandler} pageFontColor={pageFontColor} cardFontColor={cardFontColor} showEditTools={showEditTools} />}
             {activeTab === 'studio' && (
               <DesignStudio
                 items={data.studioItems || []}
@@ -1191,7 +1613,7 @@
               />
             )}
             {activeTab !== 'home' && activeTab !== 'daily-tracker' && activeTab !== 'studio' && (
-              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} showEditTools={showEditTools} />
+              <SectionPage tab={currentTabObj} data={data} setData={setData} goHome={() => setActiveTab('home')} pageFontColor={pageFontColor} cardFontColor={cardFontColor} photoHandlers={photoHandlers} headerHandler={headerHandler} showEditTools={showEditTools} />
             )}
           </main>
         </div>
