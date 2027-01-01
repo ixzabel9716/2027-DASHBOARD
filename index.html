@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="2027 Life Board" />
-  <title>My 2027 Life Board — The Obsidian Grimoire</title>
+  <title>2027 — The Obsidian Grimoire</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,17 +19,14 @@
 
   <style>
     :root {
-      --velvet: #1F1526;
-      --obsidian: #120E18;
-      --plum: #2A1B36;
+      --obsidian: #120C14;
+      --velvet: #1B0F17;
+      --rose: #C84B66;
       --gold: #E2C285;
-      --rose: #8A2844;
-      --lilac: #C8B6E2;
       --ivory: #F7EFE6;
     }
-
     body {
-      background-color: var(--velvet);
+      background-color: var(--obsidian);
       color: var(--ivory);
       font-family: 'Cormorant Garamond', Georgia, serif;
       margin: 0;
@@ -37,85 +34,18 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-
-    .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
     .font-cinzel { font-family: 'Cinzel', Georgia, serif; }
-    .font-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
     .font-greatvibes { font-family: 'Great Vibes', cursive; }
     .font-caveat { font-family: 'Caveat', cursive; }
-    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-
-    .romantasy-glow {
-      box-shadow: inset 0 0 0 2px #1E1426, inset 0 0 0 3px rgba(226, 194, 133, 0.42), 0 12px 30px rgba(10, 4, 18, 0.45);
+    .grimoire-card {
+      background: linear-gradient(160deg, rgba(31,18,36,0.94) 0%, rgba(15,10,19,0.97) 100%);
+      border: 1px solid rgba(226,194,133,0.45);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
     }
-
-    .romantasy-arch {
-      position: relative;
-      border-top-left-radius: 150px;
-      border-top-right-radius: 150px;
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      box-shadow: inset 0 0 24px rgba(235, 195, 220, 0.16), 0 10px 24px rgba(12, 6, 20, 0.35);
-    }
-
-    .romantasy-arch::before {
-      content: '✦';
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #E2C285;
-      font-size: 12px;
-      text-shadow: 0 0 8px rgba(226, 194, 133, 0.85);
-      pointer-events: none;
-    }
-
-    .romantasy-starfield {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        radial-gradient(1.5px 1.5px at 12% 18%, rgba(226, 194, 133, 0.65), transparent),
-        radial-gradient(1px 1px at 28% 72%, rgba(230, 195, 225, 0.55), transparent),
-        radial-gradient(1.5px 1.5px at 64% 24%, rgba(226, 194, 133, 0.6), transparent),
-        radial-gradient(1px 1px at 82% 58%, rgba(230, 195, 225, 0.5), transparent),
-        radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.45), transparent),
-        radial-gradient(1px 1px at 91% 14%, rgba(255, 240, 220, 0.55), transparent);
-    }
-
-    .studio-canvas-bg {
-      background-image: radial-gradient(rgba(226, 194, 133, 0.2) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    .obsidian-grid-cell {
-      border: 1px solid rgba(200, 182, 226, 0.22);
-      background: rgba(16, 11, 22, 0.82);
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .obsidian-grid-cell:hover {
-      background: rgba(42, 28, 56, 0.92);
-      border-color: rgba(226, 194, 133, 0.65);
-    }
-
     .smart-side-tab {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      transition: transform 0.15s ease, background-color 0.15s ease;
     }
-    .smart-side-tab:active { transform: translateX(-3px); }
-
-    .wax-seal-btn { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .wax-seal-btn:active { transform: scale(0.9); }
-
-    .drag-handle { cursor: grab; touch-action: none; user-select: none; }
-    .drag-handle:active { cursor: grabbing; }
-    .dragging-card { opacity: 0.45; transform: scale(0.98); outline: 2px dashed #E2C285; }
-
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(226, 194, 133, 0.35); border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -124,1121 +54,79 @@
   <script type="text/babel">
     const { useState, useEffect, useRef, useMemo } = React;
 
-    const STORAGE_KEY = 'gathered_2027_life_board_v1';
+    const STORAGE_KEY = 'life_board_2027_v2';
 
-    const FONT_OPTIONS = [
-      { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
-      { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
-      { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
-      { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
-      { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
-      { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
-      { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
-    ];
-
-    const BG_PRESETS = [
-      { hex: '#1F1526', label: 'Velvet Dusk' },
-      { hex: '#140F1C', label: 'Obsidian' },
-      { hex: '#2D1724', label: 'Rose Velvet' },
-      { hex: '#19222C', label: 'Night Court' },
-      { hex: '#1B2621', label: 'Faerie Moss' },
-      { hex: '#F6EFE8', label: 'Warm Parchment' },
-      { hex: '#EFE4EA', label: 'Blush Vellum' },
-      { hex: '#E8DFEE', label: 'Lilac Mist' },
-    ];
-
-    const FONT_COLOR_PRESETS = [
-      { hex: '#F7EFE6', label: 'Ivory' },
-      { hex: '#E2C285', label: 'Antique Gold' },
-      { hex: '#C8B6E2', label: 'Lilac' },
-      { hex: '#E0B7B7', label: 'Dusty Rose' },
-      { hex: '#231F1D', label: 'Espresso' },
-    ];
-
-    // Photo 2 (Mystical Purple) + Photo 8 (Obsidian Grimoire) Editable Sticker Packs
-    const MYSTICAL_STICKERS = [
-      { id: 'm-cat', label: 'Black Cat', char: '🐈‍⬛' },
-      { id: 'm-books', label: 'Intention Books', char: '📚' },
-      { id: 'm-quill', label: 'Quill & Ink', char: '🪶' },
-      { id: 'm-candle', label: 'Purple Candle', char: '🕯️' },
-      { id: 'm-tea', label: 'Moon Tea', char: '☕' },
-      { id: 'm-focus', label: 'FOCUS Plaque', badge: 'FOCUS' },
-      { id: 'm-steps', label: 'Small Steps', badge: 'Small steps every day' },
-      { id: 'm-scroll', label: 'Note to Self', badge: 'I am becoming everything I dreamed of.' },
-      { id: 'm-prog', label: 'Progress Heart', badge: 'progress — not perfection' },
-      { id: 'm-yougot', label: "You've Got This", badge: "You've got THIS" },
-      { id: 'm-crystal', label: 'Amethyst Cluster', char: '🔮' },
-      { id: 'm-lantern', label: 'Lantern', char: '🏮' },
-      { id: 'm-potion', label: 'Magic Potion', badge: 'MAGIC in every plan' },
-      { id: 'm-manifest', label: 'Plan & Manifest', badge: 'PLAN • ORGANIZE • MANIFEST' },
-      { id: 'm-grateful', label: 'Grateful Frame', badge: 'Grateful • Focused • Motivated • Inspired' },
-      { id: 'm-today', label: 'Make Today Magical', badge: 'MAKE TODAY MAGICAL' },
-      { id: 'm-witchhat', label: 'Witch Hat', char: '🧙‍♀️' },
-      { id: 'm-rose', label: 'Purple Rose', char: '🥀' },
-      { id: 'm-moon', label: 'Crescent', char: '🌙' },
-      { id: 'm-jan', label: 'January', badge: 'January' },
-      { id: 'm-feb', label: 'February', badge: 'February' },
-      { id: 'm-mar', label: 'March', badge: 'March' },
-      { id: 'm-apr', label: 'April', badge: 'April' },
-      { id: 'm-may', label: 'May', badge: 'May' },
-      { id: 'm-jun', label: 'June', badge: 'June' },
-      { id: 'm-jul', label: 'July', badge: 'July' },
-      { id: 'm-aug', label: 'August', badge: 'August' },
-      { id: 'm-sep', label: 'September', badge: 'September' },
-      { id: 'm-oct', label: 'October', badge: 'October' },
-      { id: 'm-nov', label: 'November', badge: 'November' },
-      { id: 'm-dec', label: 'December', badge: 'December' },
-    ];
-
-    const OBSIDIAN_STICKERS = [
-      { id: 'o-today', label: 'TODAY Banner', badge: 'TODAY' },
-      { id: 'o-ritual', label: 'RITUAL Card', badge: 'RITUAL' },
-      { id: 'o-fullmoon', label: 'Full Moon', char: '🌕' },
-      { id: 'o-newmoon', label: 'Crescent Eclipse', char: '🌘' },
-      { id: 'o-raven', label: 'Raven', char: '🐦‍⬛' },
-      { id: 'o-key', label: 'Moon Key', char: '🗝️' },
-      { id: 'o-lavender', label: 'Lavender Bundle', char: '🪻' },
-      { id: 'o-armillary', label: 'Armillary Sphere', char: '🌐' },
-      { id: 'o-hellebore', label: 'Hellebore Flower', char: '🌺' },
-      { id: 'o-moth', label: 'Skull Moth', char: '🦋' },
-      { id: 'o-orb', label: 'Crystal Ball', char: '🔮' },
-      { id: 'o-shrooms', label: 'Mushrooms', char: '🍄' },
-      { id: 'o-compass', label: 'Compass', char: '🧭' },
-      { id: 'o-fern', label: 'Silver Fern', char: '🌿' },
-      { id: 'o-cat', label: 'Seated Cat', char: '🐈' },
-      { id: 'o-snake', label: 'Serpent', char: '🐍' },
-      { id: 'o-mirror', label: 'Ornate Mirror', char: '🪞' },
-      { id: 'o-dagger', label: 'Athame', char: '🗡️' },
-    ];
-
-    const SHAPE_PRESETS = [
-      { id: 'rect', label: 'Rectangle' },
-      { id: 'rounded', label: 'Pill / Card' },
-      { id: 'circle', label: 'Circle' },
-      { id: 'arch', label: 'Gothic Arch' },
-      { id: 'diamond', label: 'Diamond' },
-      { id: 'banner', label: 'Ribbon Banner' },
-    ];
-
-    const MONTHS_2027 = [
-      'January 2027', 'February 2027', 'March 2027', 'April 2027',
-      'May 2027', 'June 2027', 'July 2027', 'August 2027',
-      'September 2027', 'October 2027', 'November 2027', 'December 2027',
-    ];
-
-    // All Categories as Smart Side Tabs (instant switching on every page)
-    const ALL_TABS = [
+    const TABS = [
       { id: 'cover', label: 'Cover', icon: '🌕' },
       { id: 'calendar', label: 'Calendar', icon: '📅' },
-      { id: 'home', label: 'Home', icon: '✨' },
-      { id: 'vision', label: 'Vision', icon: '🌹' },
-      { id: 'books', label: 'Books', icon: '📚' },
-      { id: 'dump', label: 'Brain Dump', icon: '🐇' },
-      { id: 'daily-tracker', label: 'Tracker', icon: '📊' },
-      { id: 'studio', label: 'Stickers', icon: '🪄' },
-      { id: 'home-maintenance', label: 'Home Maint.', icon: '🛠️' },
-      { id: 'people', label: 'People', icon: '💜' },
+      { id: 'home', label: 'Home', icon: '🏛️' },
+      { id: 'vision', label: 'Vision', icon: '✨' },
+      { id: 'books', label: 'Books', icon: '📖' },
+      { id: 'brain-dump', label: 'Brain Dump', icon: '🧠' },
+      { id: 'tracker', label: 'Tracker', icon: '📊' },
+      { id: 'stickers', label: 'Stickers', icon: '🪄' },
+      { id: 'home-maint', label: 'Home Maint.', icon: '🔧' },
+      { id: 'people', label: 'People', icon: '🕯️' },
       { id: 'pets', label: 'Pets', icon: '🐾' },
-      { id: 'health', label: 'Health', icon: '❤️‍🩹' },
+      { id: 'health', label: 'Health', icon: '💜' },
       { id: 'therapy', label: 'Therapy', icon: '🌿' },
-      { id: 'appts', label: 'Appts', icon: '🗓️' },
-      { id: 'finance', label: 'Finance', icon: '💰' },
-      { id: 'binder', label: 'Binder', icon: '🗂️' },
-      { id: 'reset', label: 'Reset', icon: '🔄' },
-      { id: 'recipes', label: 'Recipes', icon: '🍳' },
-      { id: 'travel', label: 'Travel', icon: '✈️' },
-      { id: 'projects', label: 'Projects', icon: '🎨' },
-      { id: 'wishlist', label: 'Wishlist', icon: '🛍️' },
-      { id: 'media', label: 'Media', icon: '🎬' },
-      { id: 'work', label: 'Work', icon: '💼' },
-      { id: 'review', label: 'Review', icon: '🌙' },
-      { id: 'vault', label: 'Vault', icon: '🔒' },
-      { id: 'extra', label: 'Extra', icon: '➕' },
+      { id: 'appts', label: 'Appts', icon: '📌' },
+      { id: 'finance', label: 'Finance', icon: '🪙' },
+      { id: 'binder', label: 'Binder', icon: '📁' },
+      { id: 'recipes', label: 'Recipes', icon: '🍲' },
     ];
 
-    const BOOK_CATEGORIES = [
-      { id: 'foundations', title: 'Story Foundations', items: ['Ideas & Inspiration', 'Themes & Genre', 'Working Title', 'Target Audience'] },
-      { id: 'worldbuilding', title: 'Worldbuilding', items: ['Worlds & Regions', 'Maps & Borders', 'Places & Cultures', 'Peoples & Societies'] },
-      { id: 'magic', title: 'Magic & Lore', items: ['Magic Systems', 'Rules & Limitations', 'Legends & History', 'Myths & Religions'] },
-      { id: 'characters', title: 'Characters', items: ['Main & Supporting', 'Goals & Motivations', 'Relationships', 'Character Arcs'] },
-      { id: 'romance', title: 'Romance Arc', items: ['The Central Pair', 'Dynamics & Tension', 'Key Moments', 'Emotional Arc'] },
-      { id: 'plot', title: 'Plot & Scenes', items: ['Outline & Timeline', 'Scene Planning', 'Conflicts & Stakes', 'Pacing & Turning Points'] },
-      { id: 'revision', title: 'Revision & Finishing', items: ['Big Picture Review', 'Strengths & Growth Areas', 'Readiness Checklist', 'Next Steps'] },
-    ];
-
-    const BOOK_EMBLEMS = {
-      foundations: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 12 L42 18 L48 20 L42 22 L40 28 L38 22 L32 20 L38 18 Z" fill="#E2C285" /><path d="M18 52 C26 48, 34 49, 40 53 C46 49, 54 48, 62 52 L60 35 C53 31, 46 32, 40 36 C34 32, 27 31, 20 35 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /><line x1="40" y1="36" x2="40" y2="53" stroke="#8A2844" strokeWidth="1.2" /></svg>,
-      worldbuilding: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M46 16 A10 10 0 1 0 46 34 A7.5 7.5 0 1 1 46 16 Z" fill="#E2C285" /><path d="M14 54 L28 32 L40 50 L50 36 L66 54 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /></svg>,
-      magic: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 16 L50 34 L46 58 L34 58 L30 34 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.2" /></svg>,
-      characters: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><circle cx="29" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" /><path d="M18 58 C18 47, 40 47, 40 58" fill="#8A2844" stroke="#E2C285" strokeWidth="1" /><circle cx="51" cy="34" r="7.5" fill="#E8D2BE" stroke="#E2C285" strokeWidth="1" /><path d="M40 58 C40 47, 62 47, 62 58" fill="#3D2442" stroke="#E2C285" strokeWidth="1" /></svg>,
-      romance: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M40 56 C24 44, 18 33, 25 25 C31 19, 38 24, 40 29 C42 24, 49 19, 55 25 C62 33, 56 44, 40 56 Z" fill="#8A2844" stroke="#E2C285" strokeWidth="1.6" /></svg>,
-      plot: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><path d="M22 58 L54 24 M58 58 L26 24" stroke="#E2C285" strokeWidth="2.4" strokeLinecap="round" /></svg>,
-      revision: <svg viewBox="0 0 80 80" className="w-14 h-14 mx-auto" fill="none"><circle cx="40" cy="40" r="34" fill="#1F1224" stroke="#E2C285" strokeWidth="1.6" /><rect x="30" y="46" width="20" height="14" rx="2" fill="#E2C285" /><path d="M36 46 C40 34, 48 22, 60 16 C56 28, 48 39, 41 46 Z" fill="#F4ECE1" stroke="#E2C285" strokeWidth="1.2" /></svg>,
-    };
-
-    const DEFAULT_TRACKER_ACTIVITIES = [
-      { id: 'a1', name: 'Hydration', icon: '💧' },
-      { id: 'a2', name: 'Movement / Workout', icon: '🏃' },
-      { id: 'a3', name: 'Reading', icon: '📖' },
-      { id: 'a4', name: 'Meds / Vitamins', icon: '💊' },
-      { id: 'a5', name: 'Skincare / Self-Care', icon: '🧴' },
-      { id: 'a6', name: '10-Min Tidy', icon: '🧹' },
-      { id: 'a7', name: 'Creative / Hobby Time', icon: '🎨' },
-      { id: 'a8', name: 'Screen-Free Wind Down', icon: '🌙' },
-    ];
-
-    const DEFAULT_DATA = {
-      globalFont: 'cormorant',
-      globalBg: '#1F1526',
-      globalFontColor: '',
-      showEditTools: true,
-      coverImage: '',
-      selectedMonthIdx: 0, // 0 = Jan 2027
-      selectedDay: 5,
-      monthGridNotes: { '0|1': 'Set intentions', '0|2': 'Journal', '0|3': 'Tarot', '0|14': 'New Moon', '0|17': 'TODAY' },
-      monthIntentions: ['More presence', 'Consistent rituals', 'Creative flow', 'Trust the process', 'A kinder me'],
-      monthRites: ['New Moon ritual', 'Full Moon ritual', 'Tarot practice', 'Herbal bath', 'Gratitude list'],
-      monthImportant: ['14 New Moon', '17 Content launch', '24 Special event', '31 Monthly review'],
-      dailyPlans: {}, // key: `${mIdx}|${day}` -> { schedule: '', todos: '', notes: '' }
-      visionWords: ['', '', ''],
-      visionPhotos: {}, // key: slotId -> dataUrl
-      rabbitHole: { topic: '', how: '', sparked: '', resources: '', hours: '', discovery: '', questions: '', worth: 'Absolutely', notes: '' },
-      trackerMonth: 'January 2027',
-      trackerActivities: DEFAULT_TRACKER_ACTIVITIES,
-      trackerChecks: {},
-      energyLogs: [{ id: 'el1', date: 'Jan 1', win: 'Set up 2027 Grimoire', energy: '5', notes: '' }],
-      bookNotes: {},
-      todos: [{ id: 't1', text: 'Refresh bedside carafe & set out morning meds', done: true }],
-      rituals: [{ id: 'r1', label: 'Morning meds', icon: '✦', done: true }, { id: 'r2', label: 'Hydration', icon: '💧', done: false }, { id: 'r3', label: 'Read 20m', icon: '📖', done: false }, { id: 'r4', label: 'Stretch', icon: '🌿', done: false }],
-      tabHeaders: {},
-      tabNotes: {},
-      tabChecklists: {},
-      tabPhotos: {},
-      studioItems: [],
-      studioBg: '#1F1526',
+    const DEFAULT_STATE = {
+      coverTitle: '2027',
+      coverSubtitle: 'The Obsidian Grimoire',
       tabOrder: [],
+      brainDump: '',
+      todos: [
+        { id: 't1', area: 'House', text: 'Check HVAC condensate drain trap & filters', done: false },
+        { id: 't2', area: 'School', text: 'Review study & lab notes', done: false },
+        { id: 't3', area: 'Pets', text: 'Restock pet supplies & meds', done: false },
+        { id: 't4', area: 'Daily', text: 'Evening reading & wind-down', done: false },
+      ],
+      books: [],
+      petsNotes: '',
+      healthNotes: '',
+      therapyNotes: '',
+      homeMaintNotes: '',
+      financeNotes: '',
+      recipes: [],
+      pageSketches: {},
     };
 
-    function loadData() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULT_DATA;
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_DATA, ...parsed };
-      } catch (e) { return DEFAULT_DATA; }
-    }
-
-    function compressImageFile(file, maxDim = 1000, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            c.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function GrimoireCard({ title, children, className = '', rightSlot = null }) {
-      return (
-        <div className={`rounded-xl p-4 romantasy-glow border border-[#E2C285]/60 ${className}`}
-          style={{ background: 'linear-gradient(160deg, rgba(34,22,44,0.94) 0%, rgba(18,12,26,0.96) 100%)' }}>
-          {(title || rightSlot) && (
-            <div className="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E2C285]/30">
-              {title && <h3 className="font-cinzel tracking-[0.12em] uppercase text-sm text-[#E2C285]">{title}</h3>}
-              {rightSlot}
-            </div>
-          )}
-          {children}
-        </div>
-      );
-    }
-
-    /* ---------------- PHOTO 5: PLANNER COVER (REMOVE + EDIT PHOTO) ---------------- */
-    function CoverView({ data, setData, onOpenPlanner, markupOpen }) {
-      const fileRef = useRef(null);
-      const [showCoverEdit, setShowCoverEdit] = useState(false);
-      const posY = data.coverPosY ?? 50;
-      const zoom = data.coverZoom ?? 100;
-      const dim = data.coverDim ?? 25;
-      const coverTitle = data.coverTitle ?? '2027';
-      const coverSubtitle = data.coverSubtitle ?? 'The Obsidian Grimoire';
-
-      const handlePick = async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const src = await compressImageFile(f, 1200, 0.8);
-        setData((p) => ({ ...p, coverImage: src }));
-        e.target.value = '';
-      };
-
-      const removeCover = () => {
-        setData((p) => ({ ...p, coverImage: '', coverPosY: 50, coverZoom: 100, coverDim: 25 }));
-        setShowCoverEdit(false);
-      };
-
-      return (
-        <div className="min-h-[82vh] flex flex-col items-center justify-center p-4 gap-3">
-          <div className="relative w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#E2C285] shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
-            style={{ background: 'linear-gradient(180deg, #100918 0%, #1B1026 50%, #0D0712 100%)', minHeight: '560px' }}>
-            {data.coverImage ? (
-              <div className="relative w-full h-[560px] overflow-hidden">
-                <img
-                  src={data.coverImage}
-                  alt="Planner Cover"
-                  className="w-full h-full object-cover block transition-transform duration-150"
-                  style={{ objectPosition: `50% ${posY}%`, transform: `scale(${zoom / 100})` }}
-                />
-                <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: `rgba(12,6,18,${dim / 100})` }} />
-                <div className="absolute inset-x-0 top-10 text-center pointer-events-none px-4">
-                  {coverTitle && <h1 className="font-cinzel text-3xl tracking-[0.22em] text-[#F7EFE6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">{coverTitle}</h1>}
-                  {coverSubtitle && <p className="font-greatvibes text-2xl text-[#E2C285] mt-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">{coverSubtitle}</p>}
-                </div>
-              </div>
-            ) : (
-              <div className="w-full h-[560px] flex flex-col items-center justify-between p-8 text-center relative">
-                <div className="text-[#E2C285] tracking-[0.4em] text-xs opacity-80">✦ ☾ ✦</div>
-                <div className="relative flex items-center justify-center">
-                  <svg viewBox="0 0 220 220" className="w-56 h-56 drop-shadow-[0_0_24px_rgba(200,182,226,0.45)]">
-                    <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(226,194,133,0.45)" strokeWidth="1" strokeDasharray="3 5" />
-                    <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(200,182,226,0.35)" strokeWidth="0.8" />
-                    <defs>
-                      <radialGradient id="fullMoonG" cx="40%" cy="35%" r="65%">
-                        <stop offset="0%" stopColor="#FFF8EE" />
-                        <stop offset="55%" stopColor="#C8B6C8" />
-                        <stop offset="100%" stopColor="#5D4B66" />
-                      </radialGradient>
-                    </defs>
-                    <circle cx="110" cy="110" r="56" fill="url(#fullMoonG)" stroke="#E2C285" strokeWidth="1.2" />
-                    <circle cx="94" cy="96" r="10" fill="rgba(70,50,80,0.22)" />
-                    <circle cx="128" cy="118" r="14" fill="rgba(70,50,80,0.2)" />
-                    <circle cx="102" cy="132" r="8" fill="rgba(70,50,80,0.18)" />
-                    <text x="34" y="114" fill="#C8B6E2" fontSize="22">🪻</text>
-                    <text x="164" y="114" fill="#C8B6E2" fontSize="22">🪻</text>
-                  </svg>
-                </div>
-                <div>
-                  <h1 className="font-cinzel text-2xl tracking-[0.2em] text-[#F7EFE6]">{coverTitle}</h1>
-                  <p className="font-greatvibes text-2xl text-[#E2C285] mt-1">{coverSubtitle}</p>
-                </div>
-                <div className="text-[#E2C285] text-xs tracking-[0.35em]">✦ ──── ☾ ──── ✦</div>
-              </div>
-            )}
-
-            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col gap-2">
-              <button type="button" onClick={onOpenPlanner}
-                className="w-full py-3 rounded-full bg-[#8A2844] border border-[#E2C285] text-[#FAF6FC] font-cinzel tracking-[0.2em] text-sm uppercase shadow-lg active:scale-95 transition">
-                Open My 2027 Planner →
-              </button>
-              {markupOpen && (
-                <div className="flex gap-1.5 font-sans">
-                  <button type="button" onClick={() => fileRef.current?.click()}
-                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E2C285]/60 text-[#E2C285] text-[11px]">
-                    📷 {data.coverImage ? 'Replace' : 'Add Cover'}
-                  </button>
-                  <button type="button" onClick={() => setShowCoverEdit((v) => !v)}
-                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#C8B6E2]/60 text-[#F7EFE6] text-[11px]">
-                    ✎ {showCoverEdit ? 'Done' : 'Edit Cover'}
-                  </button>
-                  {data.coverImage && (
-                    <button type="button" onClick={removeCover}
-                      className="px-3 py-1.5 rounded-full bg-[#8A2844]/90 border border-[#E2C285]/60 text-white text-[11px]">
-                      🗑 Remove
-                    </button>
-                  )}
-                </div>
-              )}
-              <input ref={fileRef} type="file" accept="image/*" onChange={handlePick} className="hidden" />
-            </div>
-          </div>
-
-          {markupOpen && showCoverEdit && (
-            <div className="w-full max-w-md rounded-xl p-4 bg-[#140E1D] border border-[#E2C285]/70 font-sans text-xs space-y-2.5 shadow-xl">
-              <div className="font-cinzel text-[#E2C285] tracking-widest uppercase text-[11px]">Edit Cover Details</div>
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" value={coverTitle} onChange={(e) => setData((p) => ({ ...p, coverTitle: e.target.value }))}
-                  placeholder="Cover Title" className="bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
-                <input type="text" value={coverSubtitle} onChange={(e) => setData((p) => ({ ...p, coverSubtitle: e.target.value }))}
-                  placeholder="Subtitle" className="bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
-              </div>
-              {data.coverImage && (
-                <div className="space-y-2 pt-1">
-                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
-                    <span>Zoom ({zoom}%)</span>
-                    <input type="range" min="100" max="180" value={zoom} onChange={(e) => setData((p) => ({ ...p, coverZoom: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
-                  </label>
-                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
-                    <span>Position</span>
-                    <input type="range" min="0" max="100" value={posY} onChange={(e) => setData((p) => ({ ...p, coverPosY: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
-                  </label>
-                  <label className="flex items-center justify-between gap-2 text-[#C8B6E2]">
-                    <span>Overlay Dim</span>
-                    <input type="range" min="0" max="70" value={dim} onChange={(e) => setData((p) => ({ ...p, coverDim: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
-                  </label>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    /* ---------------- PHOTO 3 & PHOTO 6: OBSIDIAN MONTHLY CALENDAR + TAP-A-DATE DAY LINK ---------------- */
-    function ObsidianCalendarView({ data, setData }) {
-      const mIdx = data.selectedMonthIdx || 0;
-      const monthName = MONTHS_2027[mIdx];
-      const daysInMonth = new Date(2027, mIdx + 1, 0).getDate();
-      const firstDayOfWeek = new Date(2027, mIdx, 1).getDay();
-      const [openedDay, setOpenedDay] = useState(null);
-
-      const updateCell = (day, val) => {
-        setData((p) => ({ ...p, monthGridNotes: { ...(p.monthGridNotes || {}), [`${mIdx}|${day}`]: val } }));
-      };
-
-      const dayKey = openedDay ? `${mIdx}|${openedDay}` : null;
-      const dayPlan = (dayKey && data.dailyPlans?.[dayKey]) || { schedule: '', todos: '', notes: '' };
-      const updateDayPlan = (patch) => {
-        setData((p) => ({
-          ...p,
-          dailyPlans: { ...(p.dailyPlans || {}), [dayKey]: { ...dayPlan, ...patch } },
-        }));
-      };
-
-      if (openedDay !== null) {
-        const dateLabel = new Date(2027, mIdx, openedDay).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-        return (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2C285]/40 pb-3">
-              <div>
-                <h2 className="font-cinzel text-xl text-[#E2C285]">{dateLabel}</h2>
-                <p className="text-xs font-sans text-[#C8B6E2]">Linked Day Page • Opened directly from your calendar</p>
-              </div>
-              <button type="button" onClick={() => setOpenedDay(null)}
-                className="px-3.5 py-1.5 rounded-full bg-[#8A2844] border border-[#E2C285] text-xs font-sans text-white">
-                ← Back to {monthName}
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <GrimoireCard title="Hourly / Flow Schedule">
-                <textarea rows={9} value={dayPlan.schedule} onChange={(e) => updateDayPlan({ schedule: e.target.value })}
-                  placeholder="9:00 AM — Morning ritual&#10;12:00 PM — Lunch&#10;..."
-                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
-              </GrimoireCard>
-              <GrimoireCard title="Top To-Dos">
-                <textarea rows={9} value={dayPlan.todos} onChange={(e) => updateDayPlan({ todos: e.target.value })}
-                  placeholder="• Task 1&#10;• Task 2&#10;• Task 3"
-                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
-              </GrimoireCard>
-              <GrimoireCard title="Notes & Reflections">
-                <textarea rows={9} value={dayPlan.notes} onChange={(e) => updateDayPlan({ notes: e.target.value })}
-                  placeholder="Write anything for today…"
-                  className="w-full bg-[#0D0914] border border-[#524364] rounded p-2.5 text-sm font-sans text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none" />
-              </GrimoireCard>
-            </div>
-          </div>
-        );
+        if (!raw) return DEFAULT_STATE;
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch {
+        return DEFAULT_STATE;
       }
-
-      return (
-        <div className="space-y-4">
-          {/* Header with Month Switcher */}
-          <div className="rounded-xl p-4 border border-[#E2C285]/70 bg-[#0D0914]/95 text-center shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <button type="button" onClick={() => setData((p) => ({ ...p, selectedMonthIdx: Math.max(0, mIdx - 1) }))}
-                className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] text-xs font-sans text-[#E2C285]">‹ Prev</button>
-              <div>
-                <div className="text-[10px] tracking-[0.35em] text-[#C8B6E2] uppercase">✦ The Obsidian Grimoire ✦</div>
-                <h2 className="font-cinzel text-2xl md:text-3xl tracking-[0.18em] text-[#F7EFE6] mt-0.5">{monthName.toUpperCase()}</h2>
-                <p className="text-[11px] font-sans text-[#E2C285] italic">Tap any date number to open its instant Daily Page</p>
-              </div>
-              <button type="button" onClick={() => setData((p) => ({ ...p, selectedMonthIdx: Math.min(11, mIdx + 1) }))}
-                className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] text-xs font-sans text-[#E2C285]">Next ›</button>
-            </div>
-
-            {/* 7-Column Calendar Grid */}
-            <div className="grid grid-cols-7 gap-0.5 text-[10px] font-cinzel text-[#E2C285] mt-3">
-              {['SUN','MON','TUE','WED','THU','FRI','SAT'].map((d) => (
-                <div key={d} className="py-1.5 bg-[#1B1324] border border-[#E2C285]/30">{d}</div>
-              ))}
-              {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-                <div key={'e'+i} className="min-h-[70px] bg-[#09060E]/60 border border-[#2C2038]" />
-              ))}
-              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-                const noteVal = data.monthGridNotes?.[`${mIdx}|${day}`] || '';
-                const hasDaily = !!(data.dailyPlans?.[`${mIdx}|${day}`]?.schedule || data.dailyPlans?.[`${mIdx}|${day}`]?.todos);
-                return (
-                  <div key={day} className="obsidian-grid-cell min-h-[74px] p-1 flex flex-col justify-between text-left">
-                    <button type="button" onClick={() => setOpenedDay(day)}
-                      className="text-[11px] font-cinzel text-[#E2C285] hover:underline flex items-center justify-between w-full">
-                      <span>{day}</span>
-                      {hasDaily && <span className="text-[8px] text-[#E0B7B7]">✦</span>}
-                    </button>
-                    <input
-                      type="text"
-                      value={noteVal}
-                      onChange={(e) => updateCell(day, e.target.value)}
-                      placeholder="…"
-                      className="w-full bg-transparent text-[10px] font-caveat text-[#F7EFE6] focus:outline-none placeholder-[#4A3B58]"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Bottom 3 Obsidian Boxes (Intentions, Rites & Workings, Important Dates) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-left">
-              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
-                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">THIS MONTH'S INTENTIONS</h4>
-                <textarea rows={4} value={(data.monthIntentions || []).join('\n')}
-                  onChange={(e) => setData((p) => ({ ...p, monthIntentions: e.target.value.split('\n') }))}
-                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
-              </div>
-              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
-                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">RITES & WORKINGS</h4>
-                <textarea rows={4} value={(data.monthRites || []).join('\n')}
-                  onChange={(e) => setData((p) => ({ ...p, monthRites: e.target.value.split('\n') }))}
-                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
-              </div>
-              <div className="rounded border border-[#E2C285]/45 bg-[#140E1D] p-3">
-                <h4 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] border-b border-[#E2C285]/25 pb-1 mb-2">IMPORTANT DATES</h4>
-                <textarea rows={4} value={(data.monthImportant || []).join('\n')}
-                  onChange={(e) => setData((p) => ({ ...p, monthImportant: e.target.value.split('\n') }))}
-                  className="w-full bg-transparent text-xs font-caveat text-[#F7EFE6] focus:outline-none" />
-              </div>
-            </div>
-          </div>
-        </div>
-      );
     }
 
-    /* ---------------- PHOTO 4: VISION BOARD (EXACT ARCHED LAYOUT) ---------------- */
-    function VisionBoardView({ data, setData }) {
-      const uploadSlot = async (slotId, e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const src = await compressImageFile(f, 900, 0.78);
-        setData((p) => ({ ...p, visionPhotos: { ...(p.visionPhotos || {}), [slotId]: src } }));
-      };
-
-      const ArchSlot = ({ id, label }) => {
-        const img = data.visionPhotos?.[id];
-        const ref = useRef(null);
-        return (
-          <div onClick={() => ref.current?.click()}
-            className="romantasy-arch cursor-pointer border border-[#8A2844]/80 bg-[#140A10] min-h-[190px] flex flex-col items-center justify-end p-3 overflow-hidden relative group hover:border-[#E2C285] transition">
-            {img && <img src={img} alt={label} className="absolute inset-0 w-full h-full object-cover" />}
-            <span className="relative z-10 text-[10px] font-cinzel tracking-[0.18em] text-[#E2C285] bg-black/60 px-2.5 py-0.5 rounded-full">
-              {img ? label : `+ ${label}`}
-            </span>
-            <input ref={ref} type="file" accept="image/*" onChange={(e) => uploadSlot(id, e)} className="hidden" />
-          </div>
-        );
-      };
-
-      const RectSlot = ({ id, label }) => {
-        const img = data.visionPhotos?.[id];
-        const ref = useRef(null);
-        return (
-          <div onClick={() => ref.current?.click()}
-            className="cursor-pointer rounded-xl border border-[#8A2844]/80 bg-[#140A10] min-h-[130px] flex flex-col items-center justify-end p-3 overflow-hidden relative hover:border-[#E2C285] transition">
-            {img && <img src={img} alt={label} className="absolute inset-0 w-full h-full object-cover" />}
-            <span className="relative z-10 text-[10px] font-cinzel tracking-[0.18em] text-[#E2C285] bg-black/60 px-2.5 py-0.5 rounded-full">
-              {img ? label : `+ ${label}`}
-            </span>
-            <input ref={ref} type="file" accept="image/*" onChange={(e) => uploadSlot(id, e)} className="hidden" />
-          </div>
-        );
-      };
-
-      return (
-        <div className="space-y-5 rounded-2xl p-5 border border-[#8A2844] bg-[#0F080D] shadow-2xl">
-          <div className="text-center">
-            <h2 className="font-serif-editorial italic text-3xl text-[#F7EFE6]">Vision Board</h2>
-            <p className="text-xs font-sans text-[#C8B6E2]">Tap any arched frame to drop in photos that feel like your 2027.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-            <ArchSlot id="health-body" label="HEALTH & BODY" />
-            <div className="rounded-full border border-[#8A2844] bg-[#170C13] aspect-square max-w-[210px] mx-auto w-full flex flex-col items-center justify-center p-4 text-center">
-              <div className="font-cinzel text-4xl text-[#F7EFE6] tracking-[0.15em]">2027</div>
-              <div className="h-px w-24 bg-[#E2C285]/60 my-2" />
-              <div className="font-serif-editorial italic text-sm text-[#E0B7B7]">my year, my way</div>
-            </div>
-            <ArchSlot id="home-sanctuary" label="HOME" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <RectSlot id="travel-adventure" label="TRAVEL & ADVENTURE" />
-            <RectSlot id="love-people" label="LOVE & PEOPLE" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ArchSlot id="money" label="MONEY" />
-            <ArchSlot id="work-purpose" label="WORK & PURPOSE" />
-            <ArchSlot id="joy-fun" label="JOY & FUN" />
-          </div>
-
-          <div className="rounded-xl border border-[#8A2844] bg-[#170C13] p-4">
-            <div className="flex flex-wrap items-baseline gap-2 mb-3">
-              <h3 className="font-cinzel text-xs tracking-[0.15em] text-[#E2C285] uppercase">MY WORDS FOR 2027</h3>
-              <span className="font-serif-editorial italic text-xs text-[#C8B6E2]">three words to come back to</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="flex items-center gap-2 border-b border-[#E2C285]/50 pb-1">
-                  <span className="font-cinzel text-xs text-[#8A2844]">{i + 1}</span>
-                  <input type="text" value={data.visionWords?.[i] || ''}
-                    onChange={(e) => {
-                      const next = [...(data.visionWords || ['', '', ''])];
-                      next[i] = e.target.value;
-                      setData((p) => ({ ...p, visionWords: next }));
-                    }}
-                    placeholder="Word…"
-                    className="w-full bg-transparent text-sm font-serif-editorial italic text-[#F7EFE6] focus:outline-none" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    /* ---------------- PHOTO 7: RABBIT HOLE TRACKER (BRAIN DUMP) ---------------- */
-    function RabbitHoleView({ data, setData }) {
-      const rh = data.rabbitHole || {};
-      const upd = (patch) => setData((p) => ({ ...p, rabbitHole: { ...(p.rabbitHole || {}), ...patch } }));
-
-      return (
-        <div className="rounded-2xl p-6 border-2 border-[#231F1D] bg-[#F7F3EC] text-[#231F1D] shadow-2xl space-y-4">
-          <div className="text-center border-b-2 border-[#231F1D]/20 pb-3">
-            <div className="text-2xl">🦋 ✦ 🌙 ✦ 🔍</div>
-            <h2 className="font-greatvibes text-4xl text-[#1B1524] mt-1">Rabbit Hole Tracker</h2>
-            <p className="font-serif-editorial italic text-xs text-[#5C534A]">— A Record of Curious Detours & Unexpected Discoveries —</p>
-          </div>
-
-          <div className="flex items-center gap-2 border-b border-[#231F1D] pb-1">
-            <span className="font-cinzel text-xs font-bold">Topic:</span>
-            <input type="text" value={rh.topic || ''} onChange={(e) => upd({ topic: e.target.value })}
-              className="flex-1 bg-transparent font-caveat text-xl focus:outline-none" placeholder="What pulled you in today?" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ How I Got Here ✦</div>
-              <textarea rows={4} value={rh.how || ''} onChange={(e) => upd({ how: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ What Sparked My Interest ✦</div>
-              <textarea rows={4} value={rh.sparked || ''} onChange={(e) => upd({ sparked: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Resources Explored ✦</div>
-              <textarea rows={4} value={rh.resources || ''} onChange={(e) => upd({ resources: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60 flex flex-col justify-between">
-              <div className="font-serif-editorial italic text-xs font-bold">✦ Hours Lost ✦</div>
-              <div className="flex items-center gap-2 my-2">
-                <span className="text-2xl">🕰️</span>
-                <input type="text" value={rh.hours || ''} onChange={(e) => upd({ hours: e.target.value })} placeholder="Approx."
-                  className="w-full border-b border-[#231F1D] bg-transparent font-caveat text-xl focus:outline-none" />
-              </div>
-            </div>
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Most Fascinating Discovery ✦</div>
-              <textarea rows={3} value={rh.discovery || ''} onChange={(e) => upd({ discovery: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ New Questions Created ✦</div>
-              <textarea rows={3} value={rh.questions || ''} onChange={(e) => upd({ questions: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-2">✦ Worth The Rabbit Hole? ✦</div>
-              <div className="space-y-1 text-xs font-sans">
-                {['Absolutely', 'Yes, Definitely', 'Maybe', 'Not Really', 'No, But I Learned Something'].map((opt) => (
-                  <label key={opt} className="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="worth" checked={rh.worth === opt} onChange={() => upd({ worth: opt })} className="accent-[#8A2844]" />
-                    <span>{opt}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="md:col-span-2 border-2 border-[#231F1D] rounded-lg p-3 bg-white/60">
-              <div className="font-serif-editorial italic text-xs font-bold mb-1">✦ Notes ✦</div>
-              <textarea rows={5} value={rh.notes || ''} onChange={(e) => upd({ notes: e.target.value })} className="w-full bg-transparent text-xs font-sans focus:outline-none" />
-            </div>
-          </div>
-          <p className="text-center font-serif-editorial italic text-[11px] text-[#5C534A]">
-            “Not all who wander are lost — some are just exploring rabbit holes.”
-          </p>
-        </div>
-      );
-    }
-
-    /* ---------------- BOOKS HUB (FULLY OPENABLE SECTIONS & SUB-SECTIONS) ---------------- */
-    function BooksHubView({ data, setData }) {
-      const [activeCatId, setActiveCatId] = useState(null);
-      const [activeSub, setActiveSub] = useState(null);
-      const [newBookTitle, setNewBookTitle] = useState('');
-      const bookNotes = data.bookNotes || {};
-      const bookChecklists = data.bookChecklists || {};
-      const activeCat = BOOK_CATEGORIES.find((c) => c.id === activeCatId);
-
-      const openCategory = (catId) => {
-        if (activeCatId === catId) {
-          setActiveCatId(null);
-          setActiveSub(null);
-        } else {
-          setActiveCatId(catId);
-          const cat = BOOK_CATEGORIES.find((c) => c.id === catId);
-          setActiveSub(cat ? cat.items[0] : null);
-        }
-      };
-
-      const toggleBookItem = (key, id) => {
-        const list = bookChecklists[key] || [];
-        setData((p) => ({
-          ...p,
-          bookChecklists: { ...(p.bookChecklists || {}), [key]: list.map((it) => it.id === id ? { ...it, done: !it.done } : it) },
-        }));
-      };
-
-      const addBookItem = (key, e) => {
-        e.preventDefault();
-        if (!newBookTitle.trim()) return;
-        const list = bookChecklists[key] || [];
-        setData((p) => ({
-          ...p,
-          bookChecklists: { ...(p.bookChecklists || {}), [key]: [{ id: 'bi-' + Date.now(), text: newBookTitle.trim(), done: false }, ...list] },
-        }));
-        setNewBookTitle('');
-      };
-
-      return (
-        <div className="space-y-5">
-          <div className="border-b border-[#E2C285]/40 pb-3">
-            <h2 className="font-cinzel text-2xl text-[#E2C285]">📚 Books & Story Sanctum</h2>
-            <p className="text-xs font-sans text-[#C8B6E2]">Tap any category card or sub-section to open its dedicated notes & checklist.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {BOOK_CATEGORIES.map((cat) => {
-              const isOpen = activeCatId === cat.id;
-              return (
-                <div
-                  key={cat.id}
-                  onClick={() => openCategory(cat.id)}
-                  className={`cursor-pointer rounded-xl p-4 text-center border border-[#E2C285]/70 romantasy-glow transition hover:-translate-y-1 flex flex-col justify-between ${isOpen ? 'ring-2 ring-[#E2C285]' : ''}`}
-                  style={{ background: 'linear-gradient(165deg, rgba(42,24,48,0.95) 0%, rgba(22,13,30,0.97) 100%)' }}
-                >
-                  <div>
-                    <div className="mb-2">{BOOK_EMBLEMS[cat.id]}</div>
-                    <h3 className="font-cinzel text-sm tracking-[0.1em] uppercase text-[#FAF6FC]">{cat.title}</h3>
-                    <div className="mt-2.5 space-y-1">
-                      {cat.items.map((sub) => (
-                        <button
-                          key={sub}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveCatId(cat.id);
-                            setActiveSub(sub);
-                          }}
-                          className={`w-full text-[10px] font-sans uppercase tracking-wider px-2 py-1 rounded border transition ${
-                            isOpen && activeSub === sub
-                              ? 'bg-[#8A2844] border-[#E2C285] text-white'
-                              : 'bg-[#140E1D]/70 border-[#524364]/60 text-[#C8B6E2] hover:border-[#E2C285]'
-                          }`}
-                        >
-                          {sub}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-3 text-[10px] font-sans text-[#E2C285] uppercase tracking-wider">
-                    {isOpen ? '▲ Close Section' : '▼ Tap to Open'}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {activeCat && (
-            <GrimoireCard
-              title={`${activeCat.title}${activeSub ? ' — ' + activeSub : ''}`}
-              rightSlot={
-                <button type="button" onClick={() => { setActiveCatId(null); setActiveSub(null); }}
-                  className="text-xs px-2.5 py-1 bg-[#8A2844] border border-[#E2C285] rounded text-white font-sans">
-                  Close
-                </button>
-              }
-            >
-              {/* Sub-section pill tabs */}
-              <div className="flex flex-wrap gap-1.5 mb-4 font-sans">
-                {activeCat.items.map((sub) => (
-                  <button
-                    key={sub}
-                    type="button"
-                    onClick={() => setActiveSub(sub)}
-                    className={`px-3 py-1 rounded-full text-[11px] border transition ${
-                      activeSub === sub
-                        ? 'bg-[#8A2844] border-[#E2C285] text-white'
-                        : 'bg-[#140E1D] border-[#524364] text-[#C8B6E2] hover:border-[#E2C285]'
-                    }`}
-                  >
-                    ✦ {sub}
-                  </button>
-                ))}
-              </div>
-
-              {activeSub && (() => {
-                const k = `${activeCat.id}::${activeSub}`;
-                const list = bookChecklists[k] || [];
-                return (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-sans">
-                    <div>
-                      <label className="block text-[11px] uppercase text-[#E2C285] mb-1.5 font-semibold">Notes for {activeSub}</label>
-                      <textarea
-                        rows={7}
-                        value={bookNotes[k] || ''}
-                        onChange={(e) => setData((p) => ({ ...p, bookNotes: { ...(p.bookNotes || {}), [k]: e.target.value } }))}
-                        placeholder={`Write your ${activeSub.toLowerCase()} details, ideas, or quotes here…`}
-                        className="w-full bg-[#120E18] border border-[#524364] rounded-lg p-3 text-xs text-[#F7EFE6] focus:border-[#E2C285] focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] uppercase text-[#E2C285] mb-1.5 font-semibold">Checklist for {activeSub}</label>
-                      <ul className="space-y-2 mb-3 text-xs max-h-40 overflow-y-auto">
-                        {list.length === 0 && <li className="italic opacity-60">No items yet.</li>}
-                        {list.map((it) => (
-                          <li key={it.id} className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => toggleBookItem(k, it.id)}
-                              className={`wax-seal-btn w-5 h-5 rounded-full border border-[#E2C285] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#8A2844]' : ''}`}
-                            >
-                              {it.done ? '✦' : ''}
-                            </button>
-                            <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <form onSubmit={(e) => addBookItem(k, e)} className="flex gap-2">
-                        <input
-                          value={newBookTitle}
-                          onChange={(e) => setNewBookTitle(e.target.value)}
-                          placeholder={`Add to ${activeSub}…`}
-                          className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs text-[#F7EFE6]"
-                        />
-                        <button type="submit" className="px-3 py-1.5 rounded bg-[#8A2844] border border-[#E2C285] text-xs text-white">Add</button>
-                      </form>
-                    </div>
-                  </div>
-                );
-              })()}
-            </GrimoireCard>
-          )}
-        </div>
-      );
-    }
-
-    /* ---------------- STICKERS & DESIGN STUDIO (PHOTO 2 + PHOTO 8) ---------------- */
-    function DesignStudioView({ data, setData }) {
-      const items = data.studioItems || [];
-      const [pack, setPack] = useState('mystical'); // mystical | obsidian | shapes
-      const [selectedId, setSelectedId] = useState(null);
-      const [dragging, setDragging] = useState(null);
-      const fileRef = useRef(null);
-
-      const selectedItem = items.find((i) => i.id === selectedId);
-      const setItems = (fn) => setData((p) => ({ ...p, studioItems: typeof fn === 'function' ? fn(p.studioItems || []) : fn }));
-      const updItem = (id, patch) => setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-      const delItem = (id) => { setItems((prev) => prev.filter((it) => it.id !== id)); setSelectedId(null); };
-
-      const addSticker = (stk) => {
-        const id = 'stk-' + Date.now();
-        setItems((p) => [...p, { id, kind: stk.badge ? 'badge' : 'emoji', text: stk.badge || stk.char, x: 70 + Math.random() * 60, y: 70 + Math.random() * 60, size: stk.badge ? 14 : 46, color: '#FAF6FC', bg: pack === 'mystical' ? '#3B1E4E' : '#140F1C', rotation: 0 }]);
-        setSelectedId(id);
-      };
-
-      const addPhoto = async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const src = await compressImageFile(f, 800, 0.78);
-        const id = 'img-' + Date.now();
-        setItems((p) => [...p, { id, kind: 'image', src, x: 80, y: 80, w: 180, rotation: 0 }]);
-        setSelectedId(id);
-      };
-
-      const onDown = (e, it) => {
-        e.stopPropagation();
-        setSelectedId(it.id);
-        const pt = e.touches ? e.touches[0] : e;
-        setDragging({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
-      };
-      const onMove = (e) => {
-        if (!dragging) return;
-        const pt = e.touches ? e.touches[0] : e;
-        updItem(dragging.id, { x: Math.max(0, dragging.ox + pt.clientX - dragging.sx), y: Math.max(0, dragging.oy + pt.clientY - dragging.sy) });
-      };
-
-      return (
-        <div className="space-y-3 font-sans">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-cinzel text-xl text-[#E2C285]">🪄 Editable Sticker & Design Studio</h2>
-            <div className="flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => setPack('mystical')} className={`px-3 py-1 rounded-full text-xs border ${pack === 'mystical' ? 'bg-[#5A2D82] border-[#E2C285] text-white' : 'bg-[#1B1524] border-[#524364] text-[#C8B6E2]'}`}>Mystical Pack</button>
-              <button type="button" onClick={() => setPack('obsidian')} className={`px-3 py-1 rounded-full text-xs border ${pack === 'obsidian' ? 'bg-[#140F1C] border-[#E2C285] text-white' : 'bg-[#1B1524] border-[#524364] text-[#C8B6E2]'}`}>Obsidian PNG Pack</button>
-              <button type="button" onClick={() => fileRef.current?.click()} className="px-3 py-1 rounded-full text-xs bg-[#E2C285] text-[#1B1524] font-semibold">📷 Add Photo</button>
-              <input ref={fileRef} type="file" accept="image/*" onChange={addPhoto} className="hidden" />
-            </div>
-          </div>
-
-          <div className="bg-[#140E1D] border border-[#E2C285]/50 rounded-lg p-2.5 flex items-center gap-2 overflow-x-auto">
-            {(pack === 'mystical' ? MYSTICAL_STICKERS : OBSIDIAN_STICKERS).map((s) => (
-              <button key={s.id} type="button" onClick={() => addSticker(s)}
-                className="shrink-0 px-2.5 py-1.5 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-xs text-[#F7EFE6] flex items-center gap-1">
-                {s.char && <span className="text-lg">{s.char}</span>}
-                <span className="text-[10px]">{s.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {selectedItem && (
-            <div className="bg-[#2A1B36] border border-[#E2C285] rounded-lg p-2.5 flex flex-wrap items-center gap-3 text-xs">
-              <span className="uppercase text-[10px] text-[#E2C285]">Editing {selectedItem.kind}</span>
-              <label>Size <input type="range" min="12" max="110" value={selectedItem.size || selectedItem.w || 40} onChange={(e) => updItem(selectedItem.id, selectedItem.kind === 'image' ? { w: Number(e.target.value) * 2 } : { size: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
-              <label>Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
-              <button type="button" onClick={() => delItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#8A2844] text-white">Delete</button>
-            </div>
-          )}
-
-          <div onClick={() => setSelectedId(null)} onMouseMove={onMove} onMouseUp={() => setDragging(null)} onTouchMove={onMove} onTouchEnd={() => setDragging(null)}
-            className="relative w-full h-[460px] rounded-xl border-2 border-[#E2C285]/70 studio-canvas-bg overflow-hidden touch-none select-none"
-            style={{ backgroundColor: data.studioBg || '#1F1526' }}>
-            {items.map((it) => (
-              <div key={it.id} onMouseDown={(e) => onDown(e, it)} onTouchStart={(e) => onDown(e, it)}
-                style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: 'grab', outline: selectedId === it.id ? '2px dashed #E2C285' : 'none' }}>
-                {it.kind === 'emoji' && <span style={{ fontSize: it.size, lineHeight: 1 }}>{it.text}</span>}
-                {it.kind === 'badge' && (
-                  <div className="px-3 py-1.5 rounded-lg border border-[#E2C285] shadow-lg font-cinzel text-center"
-                    style={{ backgroundColor: it.bg, color: it.color, fontSize: it.size }}>
-                    {it.text}
-                  </div>
-                )}
-                {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w, borderRadius: '8px', border: '2px solid #E2C285' }} />}
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    /* ---------------- GENERIC SECTION PAGE ---------------- */
-    function GenericSection({ tab, data, setData }) {
-      const [newText, setNewText] = useState('');
-      const list = data.tabChecklists?.[tab.id] || [];
-      const note = data.tabNotes?.[tab.id] || '';
-      const add = (e) => {
-        e.preventDefault();
-        if (!newText.trim()) return;
-        setData((p) => ({ ...p, tabChecklists: { ...(p.tabChecklists || {}), [tab.id]: [{ id: 'i'+Date.now(), text: newText.trim(), done: false }, ...list] } }));
-        setNewText('');
-      };
-      const toggle = (id) => setData((p) => ({ ...p, tabChecklists: { ...(p.tabChecklists || {}), [tab.id]: list.map((x) => x.id === id ? { ...x, done: !x.done } : x) } }));
-      return (
-        <div className="space-y-4">
-          <h2 className="font-cinzel text-2xl text-[#E2C285]">{tab.icon} {tab.label}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <GrimoireCard title="Checklist">
-              <ul className="space-y-2 mb-3 font-sans text-xs">
-                {list.map((it) => (
-                  <li key={it.id} className="flex items-center gap-2">
-                    <button onClick={() => toggle(it.id)} className={`wax-seal-btn w-5 h-5 rounded-full border border-[#E2C285] flex items-center justify-center ${it.done ? 'bg-[#8A2844]' : ''}`}>{it.done ? '✦' : ''}</button>
-                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
-                  </li>
-                ))}
-              </ul>
-              <form onSubmit={add} className="flex gap-2 font-sans">
-                <input value={newText} onChange={(e) => setNewText(e.target.value)} placeholder={`Add to ${tab.label}…`} className="flex-1 bg-[#120E18] border border-[#524364] rounded px-2.5 py-1.5 text-xs text-[#F7EFE6]" />
-                <button className="px-3 py-1.5 rounded bg-[#8A2844] border border-[#E2C285] text-xs text-white">Add</button>
-              </form>
-            </GrimoireCard>
-            <GrimoireCard title="Notes">
-              <textarea rows={7} value={note} onChange={(e) => setData((p) => ({ ...p, tabNotes: { ...(p.tabNotes || {}), [tab.id]: e.target.value } }))}
-                className="w-full bg-[#120E18] border border-[#524364] rounded p-2.5 text-xs font-sans text-[#F7EFE6]" placeholder="Write your notes…" />
-            </GrimoireCard>
-          </div>
-        </div>
-      );
-    }
-
-
-    /* ---------------- GLOBAL EDITING BUTTON & DRAWER (TOP OF EVERY PAGE) ---------------- */
-    const THEME_PRESETS = [
-      { id: 'velvet', label: 'Velvet Dusk', bg: '#1F1526', font: 'cormorant', text: '#F7EFE6' },
-      { id: 'obsidian', label: 'Obsidian', bg: '#140F1C', font: 'cinzel', text: '#E2C285' },
-      { id: 'rose', label: 'Rose Velvet', bg: '#2D1724', font: 'greatvibes', text: '#F7EFE6' },
-      { id: 'night', label: 'Night Court', bg: '#19222C', font: 'playfair', text: '#E8DFEE' },
-      { id: 'moss', label: 'Faerie Moss', bg: '#1B2621', font: 'cormorant', text: '#F7EFE6' },
-      { id: 'parchment', label: 'Parchment', bg: '#F6EFE8', font: 'playfair', text: '#231F1D' },
-    ];
-
-
-    /* ---------------- CROSS-DEVICE SYNC (iPHONE ↔ iPAD) ---------------- */
-    function SyncModal({ open, onClose, data, setData }) {
-      const [status, setStatus] = useState('');
-      const [syncCode, setSyncCode] = useState('');
-      const fileRef = useRef(null);
-
-      if (!open) return null;
-
-      const exportToFile = () => {
-        try {
-          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `2027-grimoire-sync-${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          setStatus('Saved! Save that file to iCloud Drive, then open it on your iPad.');
-        } catch (err) {
-          setStatus('Export failed: ' + err.message);
-        }
-      };
-
-      const importFromFile = (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid file');
-            setData((prev) => ({ ...prev, ...parsed }));
-            setStatus('Synced! All your notes, stickers, photos & calendar data are loaded.');
-          } catch (err) {
-            setStatus('Could not read that sync file. Make sure it is a .json backup.');
-          }
-        };
-        reader.readAsText(f);
-        e.target.value = '';
-      };
-
-      const copySyncCode = async () => {
-        try {
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-          await navigator.clipboard.writeText(encoded);
-          setStatus('Sync code copied! Paste it into Messages or Notes to send to your iPad.');
-        } catch (err) {
-          setStatus('Too much photo data for a text code—use "Save Sync File to iCloud" instead.');
-        }
-      };
-
-      const applySyncCode = () => {
-        if (!syncCode.trim()) return;
-        try {
-          const decoded = JSON.parse(decodeURIComponent(escape(atob(syncCode.trim()))));
-          setData((prev) => ({ ...prev, ...decoded }));
-          setSyncCode('');
-          setStatus('Synced from code!');
-        } catch (err) {
-          setStatus('Invalid sync code. Double-check you copied the whole thing.');
-        }
-      };
-
-      return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm font-sans" onClick={onClose}>
-          <div className="w-full max-w-md rounded-2xl p-5 bg-[#140E1D] border-2 border-[#E2C285] shadow-2xl space-y-4 text-xs text-[#F7EFE6]" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#E2C285]/30 pb-2.5">
-              <div>
-                <h3 className="font-cinzel text-base text-[#E2C285] tracking-[0.14em] uppercase">☁️ Sync iPhone ↔ iPad</h3>
-                <p className="text-[11px] text-[#C8B6E2]">Move your entire 2027 planner between devices via iCloud Drive.</p>
-              </div>
-              <button type="button" onClick={onClose} className="w-7 h-7 rounded-full bg-[#8A2844] border border-[#E2C285] text-white">✕</button>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="p-3 rounded-xl bg-[#1F1526] border border-[#524364] space-y-2">
-                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">1. Save to iCloud Drive (Best for Photos)</div>
-                <p className="text-[11px] text-[#C8B6E2]">Exports your notes, calendar, stickers, Apple Pencil drawings & photos into one file.</p>
-                <div className="flex gap-2">
-                  <button type="button" onClick={exportToFile} className="flex-1 py-2 rounded-full bg-[#8A2844] border border-[#E2C285] text-white font-semibold">
-                    ⬆ Save Sync File
-                  </button>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-full bg-[#2A1B36] border border-[#E2C285] text-[#E2C285] font-semibold">
-                    ⬇ Load Sync File
-                  </button>
-                  <input ref={fileRef} type="file" accept="application/json,.json" onChange={importFromFile} className="hidden" />
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-[#1F1526] border border-[#524364] space-y-2">
-                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">2. Quick Sync Code (Notes/Text Only)</div>
-                <button type="button" onClick={copySyncCode} className="w-full py-1.5 rounded-full bg-[#2A1B36] border border-[#C8B6E2]/50 text-[#F7EFE6]">
-                  📋 Copy Sync Code
-                </button>
-                <div className="flex gap-1.5">
-                  <input type="text" value={syncCode} onChange={(e) => setSyncCode(e.target.value)}
-                    placeholder="Paste sync code here…"
-                    className="flex-1 bg-[#0D0914] border border-[#524364] rounded px-2.5 py-1.5 text-[11px] text-[#F7EFE6]" />
-                  <button type="button" onClick={applySyncCode} className="px-3 py-1.5 rounded bg-[#E2C285] text-[#140E1D] font-semibold">Apply</button>
-                </div>
-              </div>
-            </div>
-
-            {status && (
-              <div className="p-2.5 rounded-lg bg-[#2A1B36] border border-[#E2C285]/60 text-[#E2C285] text-[11px] text-center">
-                {status}
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    function GlobalEditBar({ activeTab, data, setData, open, setOpen, onOpenSync }) {
-      const [tool, setTool] = useState('themes'); // themes | colors | fonts | stickers | pencil | text2pencil | photos | textbox | shapes
+    function MarkupBar({ activeTab, state, setState, open, setOpen }) {
       const [inkColor, setInkColor] = useState('#E2C285');
       const [inkSize, setInkSize] = useState(3);
       const [isEraser, setIsEraser] = useState(false);
-      const [scribbleText, setScribbleText] = useState('');
+      const [undoStack, setUndoStack] = useState([]);
       const canvasRef = useRef(null);
       const drawingRef = useRef(false);
-      const photoRef = useRef(null);
 
-      // Load saved Apple Pencil drawing for this page when opened
       useEffect(() => {
-        if (!open || tool !== 'pencil' || !canvasRef.current) return;
+        if (!open || !canvasRef.current) return;
         const ctx = canvasRef.current.getContext('2d');
         ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-        const saved = data.pageSketches?.[activeTab];
+        const saved = state.pageSketches?.[activeTab];
         if (saved) {
           const img = new Image();
           img.onload = () => ctx.drawImage(img, 0, 0);
           img.src = saved;
         }
-      }, [open, tool, activeTab]);
+        setUndoStack([]);
+      }, [open, activeTab]);
 
       const getPt = (e) => {
         const rect = canvasRef.current.getBoundingClientRect();
@@ -1248,8 +136,10 @@
           y: (t.clientY - rect.top) * (canvasRef.current.height / rect.height),
         };
       };
+
       const startInk = (e) => {
         e.preventDefault();
+        setUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
         drawingRef.current = true;
         const ctx = canvasRef.current.getContext('2d');
         const { x, y } = getPt(e);
@@ -1261,6 +151,7 @@
         ctx.strokeStyle = inkColor;
         ctx.lineWidth = isEraser ? inkSize * 4 : inkSize;
       };
+
       const moveInk = (e) => {
         if (!drawingRef.current) return;
         e.preventDefault();
@@ -1269,481 +160,242 @@
         ctx.lineTo(x, y);
         ctx.stroke();
       };
+
       const endInk = () => {
         if (!drawingRef.current) return;
         drawingRef.current = false;
         const url = canvasRef.current.toDataURL('image/png');
-        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: url } }));
+        setState((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: url } }));
       };
-      const clearInk = () => {
+
+      const undoInk = () => {
+        if (!canvasRef.current || undoStack.length === 0) return;
+        const prev = undoStack[undoStack.length - 1];
+        setUndoStack((s) => s.slice(0, -1));
         const ctx = canvasRef.current.getContext('2d');
         ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: '' } }));
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0);
+          setState((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: canvasRef.current.toDataURL('image/png') } }));
+        };
+        img.src = prev;
       };
 
-      const addOverlayItem = (item) => {
-        setData((p) => ({
-          ...p,
-          pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: [...(p.pageOverlays?.[activeTab] || []), item] },
-        }));
-      };
-
-      const handlePhotoPick = async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const src = await compressImageFile(f, 800, 0.78);
-        addOverlayItem({ id: 'ov-' + Date.now(), kind: 'image', src, x: 40, y: 120, w: 180 });
-        e.target.value = '';
-      };
-
-      const insertScribbleToNotes = () => {
-        if (!scribbleText.trim()) return;
-        const existing = data.tabNotes?.[activeTab] || '';
-        setData((p) => ({
-          ...p,
-          tabNotes: { ...(p.tabNotes || {}), [activeTab]: existing ? existing + '\n' + scribbleText.trim() : scribbleText.trim() },
-        }));
-        setScribbleText('');
+      const clearInk = () => {
+        setUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
+        canvasRef.current.getContext('2d').clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        setState((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: '' } }));
       };
 
       return (
         <div className="mb-3 font-sans">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border shadow-md transition ${
-                  open ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#181020]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2A1B36]'
-                }`}
-              >
-                {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenSync}
-                className="px-3 py-1.5 rounded-full text-xs font-cinzel tracking-[0.1em] uppercase border shadow-md bg-[#181020]/90 border-[#C8B6E2]/60 text-[#C8B6E2] hover:bg-[#2A1B36] hover:text-[#E2C285] transition"
-              >
-                ☁ Sync
-              </button>
-            </div>
-            <div className="text-[10px] tracking-[0.18em] uppercase text-[#C8B6E2]/80">
-              {activeTab.replace('-', ' ')}
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border transition ${
+              open ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#180E14]/90 border-[#E2C285]/70 text-[#E2C285]'
+            }`}
+          >
+            {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
+          </button>
 
           {open && (
-            <div className="mt-2 rounded-xl p-3 bg-[#140E1D]/95 border border-[#E2C285]/70 shadow-2xl space-y-2.5 text-xs">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {[
-                  { id: 'themes', label: '✨ Themes' },
-                  { id: 'colors', label: '🎨 Colors' },
-                  { id: 'fonts', label: 'Aa Fonts' },
-                  { id: 'stickers', label: '🌙 Stickers' },
-                  { id: 'pencil', label: '✏️ Apple Pencil' },
-                  { id: 'text2pencil', label: '🪄 Pencil→Text' },
-                  { id: 'photos', label: '📷 Pictures' },
-                  { id: 'textbox', label: '▭ Text Box' },
-                  { id: 'shapes', label: '◇ Shapes' },
-                  { id: 'tabs', label: '⇅ Tabs' },
-                ].map((t) => (
-                  <button key={t.id} type="button" onClick={() => setTool(t.id)}
-                    className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] ${tool === t.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}>
-                    {t.label}
-                  </button>
+            <div className="mt-2 rounded-xl p-3 bg-[#140B11]/95 border border-[#E2C285]/70 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                {['#E2C285', '#F7EFE6', '#E0A8B4', '#C84B66', '#7B1E32'].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => { setInkColor(c); setIsEraser(false); }}
+                    className={`w-5 h-5 rounded-full border ${!isEraser && inkColor === c ? 'border-white scale-110' : 'border-white/30'}`}
+                    style={{ backgroundColor: c }}
+                  />
                 ))}
+                <input type="range" min="1" max="12" value={inkSize} onChange={(e) => setInkSize(Number(e.target.value))} className="w-20 accent-[#E2C285]" />
+                <button type="button" onClick={undoInk} disabled={undoStack.length === 0} className="px-2 py-0.5 rounded border bg-[#1F1218] border-[#E2C285]/60 text-[#E2C285] disabled:opacity-30">
+                  ↩ Undo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEraser((v) => !v)}
+                  className={`px-2 py-0.5 rounded border ${isEraser ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040]'}`}
+                >
+                  {isEraser ? 'Eraser ON' : 'Eraser'}
+                </button>
+                <button type="button" onClick={clearInk} className="px-2 py-0.5 rounded bg-[#1F1218] border border-[#7B1E32] text-[#F2B8C2]">
+                  Clear
+                </button>
               </div>
-
-              {tool === 'themes' && (
-                <div className="flex flex-wrap gap-2">
-                  {THEME_PRESETS.map((th) => (
-                    <button key={th.id} type="button"
-                      onClick={() => setData((p) => ({ ...p, globalBg: th.bg, globalFont: th.font, globalFontColor: th.text }))}
-                      className="px-3 py-1.5 rounded-lg border border-[#E2C285]/50 flex items-center gap-2 text-[#F7EFE6]"
-                      style={{ backgroundColor: th.bg }}>
-                      <span className="w-3 h-3 rounded-full border border-white/40" style={{ backgroundColor: th.text }} />
-                      <span className="text-[11px]">{th.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {tool === 'colors' && (
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[#C8B6E2]">Background:</span>
-                    {BG_PRESETS.map((c) => (
-                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalBg: c.hex }))}
-                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
-                    ))}
-                    <input type="color" value={data.globalBg || '#1F1526'} onChange={(e) => setData((p) => ({ ...p, globalBg: e.target.value }))} className="w-6 h-6 bg-transparent cursor-pointer" />
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[#C8B6E2]">Text:</span>
-                    {FONT_COLOR_PRESETS.map((c) => (
-                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalFontColor: c.hex }))}
-                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
-                    ))}
-                    <input type="color" value={data.globalFontColor || '#F7EFE6'} onChange={(e) => setData((p) => ({ ...p, globalFontColor: e.target.value }))} className="w-6 h-6 bg-transparent cursor-pointer" />
-                  </div>
-                </div>
-              )}
-
-              {tool === 'fonts' && (
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap gap-2">
-                    {FONT_OPTIONS.map((f) => (
-                      <button key={f.id} type="button" onClick={() => setData((p) => ({ ...p, globalFont: f.id }))}
-                        className={`px-3 py-1 rounded border text-xs ${data.globalFont === f.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}
-                        style={{ fontFamily: f.css }}>
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#3E324D]/60">
-                    <label className="flex items-center gap-2 text-[#C8B6E2]">
-                      <span>Font Size ({data.globalFontSize || 16}px)</span>
-                      <input type="range" min="12" max="24" value={data.globalFontSize || 16}
-                        onChange={(e) => setData((p) => ({ ...p, globalFontSize: Number(e.target.value) }))}
-                        className="w-28 accent-[#E2C285]" />
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[#C8B6E2]">Layout:</span>
-                      {[
-                        { id: 'normal', label: 'Standard' },
-                        { id: 'compact', label: 'Compact' },
-                        { id: 'wide', label: 'Wide' },
-                      ].map((lm) => (
-                        <button key={lm.id} type="button" onClick={() => setData((p) => ({ ...p, layoutMode: lm.id }))}
-                          className={`px-2 py-0.5 rounded border text-[10px] ${(data.layoutMode || 'normal') === lm.id ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364] text-[#C8B6E2]'}`}>
-                          {lm.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {tool === 'stickers' && (
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                  {[...MYSTICAL_STICKERS, ...OBSIDIAN_STICKERS].map((s) => (
-                    <button key={s.id} type="button"
-                      onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: s.badge ? 'badge' : 'emoji', text: s.badge || s.char, x: 50, y: 120, size: s.badge ? 13 : 42 })}
-                      className="shrink-0 px-2 py-1 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-[#F7EFE6] text-[11px] flex items-center gap-1">
-                      {s.char && <span>{s.char}</span>}
-                      <span>{s.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {tool === 'pencil' && (
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {['#E2C285', '#F7EFE6', '#C8B6E2', '#E0B7B7', '#8A2844', '#6EE7B7'].map((c) => (
-                      <button key={c} type="button" onClick={() => { setInkColor(c); setIsEraser(false); }}
-                        className={`w-5 h-5 rounded-full border ${!isEraser && inkColor === c ? 'border-white scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
-                    ))}
-                    <input type="range" min="1" max="12" value={inkSize} onChange={(e) => setInkSize(Number(e.target.value))} className="w-20 accent-[#E2C285]" />
-                    <button type="button" onClick={() => setIsEraser((v) => !v)} className={`px-2 py-0.5 rounded border text-[11px] ${isEraser ? 'bg-[#8A2844] border-[#E2C285] text-white' : 'bg-[#1F1526] border-[#524364]'}`}>Eraser</button>
-                    <button type="button" onClick={clearInk} className="px-2 py-0.5 rounded bg-[#1F1526] border border-[#8A2844] text-[#F2B8C2] text-[11px]">Clear</button>
-                  </div>
-                  <canvas
-                    ref={canvasRef}
-                    width={800}
-                    height={220}
-                    onMouseDown={startInk} onMouseMove={moveInk} onMouseUp={endInk} onMouseLeave={endInk}
-                    onTouchStart={startInk} onTouchMove={moveInk} onTouchEnd={endInk}
-                    className="w-full h-44 rounded-lg border border-[#E2C285]/60 bg-[#0D0914] touch-none cursor-crosshair"
-                  />
-                </div>
-              )}
-
-              {tool === 'text2pencil' && (
-                <div className="space-y-2">
-                  <p className="text-[11px] text-[#C8B6E2]">Write inside the box below with your <strong>Apple Pencil</strong> — iPad/iOS Scribble automatically converts your handwriting into typed text:</p>
-                  <textarea
-                    rows={3}
-                    value={scribbleText}
-                    onChange={(e) => setScribbleText(e.target.value)}
-                    placeholder="Write here with Apple Pencil…"
-                    className="w-full bg-[#0D0914] border border-[#E2C285]/60 rounded-lg p-2.5 text-sm text-[#F7EFE6] focus:outline-none"
-                  />
-                  <div className="flex gap-2">
-                    <button type="button" onClick={insertScribbleToNotes} className="px-3 py-1 rounded bg-[#8A2844] border border-[#E2C285] text-white text-[11px]">
-                      Save to Page Notes
-                    </button>
-                    <button type="button" onClick={() => { if (scribbleText.trim()) { addOverlayItem({ id: 'ov-' + Date.now(), kind: 'textbox', text: scribbleText.trim(), x: 40, y: 120, w: 220 }); setScribbleText(''); } }}
-                      className="px-3 py-1 rounded bg-[#1F1526] border border-[#E2C285] text-[#E2C285] text-[11px]">
-                      Pin as Floating Text Box
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {tool === 'photos' && (
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => photoRef.current?.click()} className="px-3.5 py-1.5 rounded-full bg-[#E2C285] text-[#1B1524] font-semibold">
-                    📷 Add Picture to This Page
-                  </button>
-                  <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
-                </div>
-              )}
-
-              {tool === 'textbox' && (
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'textbox', text: 'Tap to edit text…', x: 50, y: 130, w: 220 })}
-                    className="px-3.5 py-1.5 rounded-full bg-[#8A2844] border border-[#E2C285] text-white">
-                    + Insert Floating Text Box
-                  </button>
-                </div>
-              )}
-
-              {tool === 'shapes' && (
-                <div className="flex flex-wrap gap-2">
-                  {SHAPE_PRESETS.map((sh) => (
-                    <button key={sh.id} type="button"
-                      onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'shape', shape: sh.id, x: 60, y: 130, w: 120, h: 120 })}
-                      className="px-3 py-1 rounded bg-[#1F1526] border border-[#524364] hover:border-[#E2C285] text-[#F7EFE6]">
-                      + {sh.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {tool === 'tabs' && (() => {
-                const defaultIds = ALL_TABS.map((t) => t.id);
-                const saved = Array.isArray(data.tabOrder) && data.tabOrder.length
-                  ? [...data.tabOrder.filter((id) => defaultIds.includes(id)), ...defaultIds.filter((id) => !data.tabOrder.includes(id))]
-                  : defaultIds;
-                const moveTab = (idx, dir) => {
-                  const target = idx + dir;
-                  if (target < 0 || target >= saved.length) return;
-                  const next = [...saved];
-                  [next[idx], next[target]] = [next[target], next[idx]];
-                  setData((p) => ({ ...p, tabOrder: next }));
-                };
-                const resetTabs = () => setData((p) => ({ ...p, tabOrder: [] }));
-                return (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-[#C8B6E2]">Use <strong>▲ / ▼</strong> to reorder your side tabs & swipe order:</span>
-                      <button type="button" onClick={resetTabs} className="px-2 py-0.5 rounded bg-[#1F1526] border border-[#524364] text-[10px] text-[#E2C285] hover:border-[#E2C285]">
-                        Reset Order
-                      </button>
-                    </div>
-                    <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
-                      {saved.map((id, idx) => {
-                        const tab = ALL_TABS.find((t) => t.id === id);
-                        if (!tab) return null;
-                        return (
-                          <div key={id} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#1F1526] border border-[#524364]/70">
-                            <span className="text-xs text-[#F7EFE6] flex items-center gap-2">
-                              <span className="text-[10px] text-[#C8B6E2] w-4">{idx + 1}.</span>
-                              <span>{tab.icon}</span>
-                              <span className="font-cinzel text-[11px] tracking-wider uppercase">{tab.label}</span>
-                            </span>
-                            <div className="flex items-center gap-1">
-                              <button type="button" disabled={idx === 0} onClick={() => moveTab(idx, -1)}
-                                className="px-2 py-0.5 rounded bg-[#2A1B36] border border-[#E2C285]/40 text-[#E2C285] disabled:opacity-25 text-[10px]">
-                                ▲
-                              </button>
-                              <button type="button" disabled={idx === saved.length - 1} onClick={() => moveTab(idx, 1)}
-                                className="px-2 py-0.5 rounded bg-[#2A1B36] border border-[#E2C285]/40 text-[#E2C285] disabled:opacity-25 text-[10px]">
-                                ▼
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
+              <canvas
+                ref={canvasRef}
+                width={800}
+                height={200}
+                onMouseDown={startInk} onMouseMove={moveInk} onMouseUp={endInk} onMouseLeave={endInk}
+                onTouchStart={startInk} onTouchMove={moveInk} onTouchEnd={endInk}
+                className="w-full h-40 rounded-lg border border-[#E2C285]/60 bg-[#0D080B] touch-none cursor-crosshair"
+              />
             </div>
           )}
         </div>
       );
     }
 
-    function PageOverlays({ activeTab, data, setData, markupOpen }) {
-      const items = data.pageOverlays?.[activeTab] || [];
-      const [drag, setDrag] = useState(null);
-      if (!items.length) return null;
-
-      const upd = (id, patch) => setData((p) => ({
-        ...p,
-        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it) },
-      }));
-      const del = (id) => setData((p) => ({
-        ...p,
-        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id) },
-      }));
-
-      const onDown = (e, it) => {
-        e.stopPropagation();
-        const pt = e.touches ? e.touches[0] : e;
-        setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
-      };
-      const onMove = (e) => {
-        if (!drag) return;
-        const pt = e.touches ? e.touches[0] : e;
-        upd(drag.id, { x: Math.max(0, drag.ox + pt.clientX - drag.sx), y: Math.max(0, drag.oy + pt.clientY - drag.sy) });
-      };
-
-      return (
-        <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
-          {items.map((it) => (
-            <div key={it.id}
-              onMouseDown={(e) => { if (markupOpen) onDown(e, it); }}
-              onTouchStart={(e) => { if (markupOpen) onDown(e, it); }}
-              className={`absolute group ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
-              style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}>
-              {markupOpen && (
-                <button type="button" onClick={() => del(it.id)}
-                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#8A2844] text-white text-[10px] border border-[#E2C285] opacity-90 hover:opacity-100 shadow">✕</button>
-              )}
-              {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
-              {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#2A1B36] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
-              {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
-              {it.kind === 'textbox' && (
-                <textarea value={it.text} readOnly={!markupOpen} onChange={(e) => upd(it.id, { text: e.target.value })}
-                  className="bg-[#140E1D]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
-              )}
-              {it.kind === 'shape' && (
-                <div style={{
-                  width: it.w || 110, height: it.h || 110, backgroundColor: 'rgba(138,40,68,0.45)', border: '2px solid #E2C285',
-                  borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
-                  transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
-                }} />
-              )}
-            </div>
-          ))}
-        </div>
-      );
-    }
-
     function App() {
-      const [data, setData] = useState(loadData);
-      const [activeTab, setActiveTab] = useState('cover'); // Opens straight to the Planner Cover!
+      const [state, setState] = useState(loadState);
+      const [activeTab, setActiveTab] = useState('cover');
       const [markupOpen, setMarkupOpen] = useState(false);
-      const [syncOpen, setSyncOpen] = useState(false);
+      const [newTodo, setNewTodo] = useState('');
+      const [newArea, setNewArea] = useState('House');
+      const isRemoteApplyRef = useRef(false);
 
       useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-      }, [data]);
-
-      const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
-      const orderedTabs = useMemo(() => {
-        const defaultIds = ALL_TABS.map((t) => t.id);
-        const ids = Array.isArray(data.tabOrder) && data.tabOrder.length
-          ? [...data.tabOrder.filter((id) => defaultIds.includes(id)), ...defaultIds.filter((id) => !data.tabOrder.includes(id))]
-          : defaultIds;
-        return ids.map((id) => ALL_TABS.find((t) => t.id === id)).filter(Boolean);
-      }, [data.tabOrder]);
-      const currentTab = orderedTabs.find((t) => t.id === activeTab) || orderedTabs[0];
-      const currentIdx = orderedTabs.findIndex((t) => t.id === activeTab);
-      const touchStartRef = useRef(null);
-
-      const goPrevPage = () => {
-        if (currentIdx > 0) setActiveTab(orderedTabs[currentIdx - 1].id);
-      };
-      const goNextPage = () => {
-        if (currentIdx < orderedTabs.length - 1) setActiveTab(orderedTabs[currentIdx + 1].id);
-      };
-
-      const onSwipeStart = (e) => {
-        // Ignore swipes starting on interactive inputs, textareas, canvases, sliders, or dragged overlays
-        const tag = (e.target.tagName || '').toUpperCase();
-        if (['INPUT', 'TEXTAREA', 'SELECT', 'CANVAS', 'BUTTON'].includes(tag)) return;
-        const t = e.touches?.[0];
-        if (!t) return;
-        touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
-      };
-
-      const onSwipeEnd = (e) => {
-        if (!touchStartRef.current) return;
-        const t = e.changedTouches?.[0];
-        if (!t) return;
-        const dx = t.clientX - touchStartRef.current.x;
-        const dy = t.clientY - touchStartRef.current.y;
-        const dt = Date.now() - touchStartRef.current.time;
-        touchStartRef.current = null;
-        // Require mostly horizontal swipe, at least 65px, within 500ms
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 500) {
-          if (dx < 0) goNextPage();
-          else goPrevPage();
+        const json = JSON.stringify(state);
+        try { localStorage.setItem(STORAGE_KEY, json); } catch {}
+        if (!isRemoteApplyRef.current && typeof window.__syncDashboardSave === 'function') {
+          window.__syncDashboardSave(json);
         }
+        isRemoteApplyRef.current = false;
+      }, [state]);
+
+      useEffect(() => {
+        const onCloudUpdate = (e) => {
+          try {
+            const parsed = JSON.parse(e.detail);
+            if (parsed && typeof parsed === 'object') {
+              isRemoteApplyRef.current = true;
+              setState((prev) => ({ ...prev, ...parsed }));
+            }
+          } catch {}
+        };
+        window.addEventListener('cloud-dashboard-update', onCloudUpdate);
+        return () => window.removeEventListener('cloud-dashboard-update', onCloudUpdate);
+      }, []);
+
+      const orderedTabs = useMemo(() => {
+        const ids = Array.isArray(state.tabOrder) && state.tabOrder.length
+          ? state.tabOrder
+          : TABS.map((t) => t.id);
+        return ids.map((id) => TABS.find((t) => t.id === id)).filter(Boolean);
+      }, [state.tabOrder]);
+
+      const idx = orderedTabs.findIndex((t) => t.id === activeTab);
+      const current = orderedTabs[idx] || orderedTabs[0];
+
+      const addTodo = (e) => {
+        e.preventDefault();
+        if (!newTodo.trim()) return;
+        setState((p) => ({
+          ...p,
+          todos: [{ id: 't-' + Date.now(), area: newArea, text: newTodo.trim(), done: false }, ...(p.todos || [])],
+        }));
+        setNewTodo('');
+      };
+
+      const fieldMap = {
+        pets: 'petsNotes',
+        health: 'healthNotes',
+        therapy: 'therapyNotes',
+        'home-maint': 'homeMaintNotes',
+        finance: 'financeNotes',
       };
 
       return (
-        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1F1526', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss, fontSize: (data.globalFontSize || 16) + 'px' }}>
-          <div className="romantasy-starfield" aria-hidden="true" />
+        <div className="min-h-screen flex bg-[#120C14] text-[#F7EFE6]">
+          <main className="flex-1 pr-11 pb-20 max-w-5xl mx-auto p-4 md:p-6">
+            <MarkupBar activeTab={activeTab} state={state} setState={setState} open={markupOpen} setOpen={setMarkupOpen} />
 
-          {/* Main Workspace */}
-          <PageOverlays activeTab={activeTab} data={data} setData={setData} markupOpen={markupOpen} />
-          <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className={`relative z-10 flex-1 pr-11 pb-20 mx-auto w-full ${data.layoutMode === "wide" ? "p-3 md:p-6 max-w-full" : data.layoutMode === "compact" ? "p-2 md:p-3 max-w-[980px]" : "p-3 md:p-6 max-w-[1300px]"}`}>
-            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} onOpenSync={() => setSyncOpen(true)} />
-            <SyncModal open={syncOpen} onClose={() => setSyncOpen(false)} data={data} setData={setData} />
-            {activeTab === 'cover' && <CoverView data={data} setData={setData} markupOpen={markupOpen} onOpenPlanner={() => setActiveTab('calendar')} />}
-            {activeTab === 'calendar' && <ObsidianCalendarView data={data} setData={setData} />}
-            {activeTab === 'vision' && <VisionBoardView data={data} setData={setData} />}
-            {activeTab === 'books' && <BooksHubView data={data} setData={setData} />}
-            {activeTab === 'dump' && <RabbitHoleView data={data} setData={setData} />}
-            {activeTab === 'studio' && <DesignStudioView data={data} setData={setData} />}
-            {activeTab === 'home' && <GenericSection tab={currentTab} data={data} setData={setData} />}
-            {!['cover','calendar','vision','books','dump','studio','home'].includes(activeTab) && (
-              <GenericSection tab={currentTab} data={data} setData={setData} />
+            {activeTab === 'cover' ? (
+              <div className="min-h-[75vh] flex items-center justify-center">
+                <div className="grimoire-card w-full max-w-md rounded-2xl p-10 text-center space-y-6 border-2 border-[#E2C285]">
+                  <div className="text-5xl">🌕</div>
+                  <h1 className="font-cinzel text-4xl tracking-[0.2em] text-[#E2C285]">{state.coverTitle}</h1>
+                  <p className="font-greatvibes text-3xl text-[#E0A8B4]">{state.coverSubtitle}</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('home')}
+                    className="w-full py-3 rounded-full bg-[#C84B66] text-white font-cinzel tracking-[0.18em] text-sm uppercase"
+                  >
+                    Open My 2027 Planner →
+                  </button>
+                </div>
+              </div>
+            ) : activeTab === 'brain-dump' ? (
+              <div className="grimoire-card rounded-2xl p-5 space-y-3">
+                <h2 className="font-cinzel text-2xl text-[#E2C285] uppercase">Brain Dump</h2>
+                <textarea
+                  rows={12}
+                  value={state.brainDump || ''}
+                  onChange={(e) => setState((p) => ({ ...p, brainDump: e.target.value }))}
+                  placeholder="Capture thoughts, ideas, and reminders…"
+                  className="w-full bg-[#0D080B] border border-[#5A3040] rounded-xl p-3 text-sm font-sans text-[#F7EFE6]"
+                />
+              </div>
+            ) : fieldMap[activeTab] ? (
+              <div className="grimoire-card rounded-2xl p-5 space-y-3">
+                <h2 className="font-cinzel text-2xl text-[#E2C285] uppercase">{current.label}</h2>
+                <textarea
+                  rows={10}
+                  value={state[fieldMap[activeTab]] || ''}
+                  onChange={(e) => setState((p) => ({ ...p, [fieldMap[activeTab]]: e.target.value }))}
+                  placeholder={`Notes for ${current.label}…`}
+                  className="w-full bg-[#0D080B] border border-[#5A3040] rounded-xl p-3 text-sm font-sans text-[#F7EFE6]"
+                />
+              </div>
+            ) : (
+              <div className="grimoire-card rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E2C285]/30 pb-2">
+                  <h2 className="font-cinzel text-2xl text-[#E2C285] uppercase">{current.icon} {current.label}</h2>
+                  <span className="text-xs font-sans text-[#E0A8B4]">Auto-synced via Firebase</span>
+                </div>
+                <form onSubmit={addTodo} className="flex flex-wrap gap-2 font-sans text-xs">
+                  <select value={newArea} onChange={(e) => setNewArea(e.target.value)} className="bg-[#0D080B] border border-[#5A3040] rounded px-2.5 py-2 text-[#E2C285]">
+                    {['House', 'School', 'Pets', 'Daily'].map((a) => <option key={a}>{a}</option>)}
+                  </select>
+                  <input value={newTodo} onChange={(e) => setNewTodo(e.target.value)} placeholder="Add to-do item…" className="flex-1 min-w-[180px] bg-[#0D080B] border border-[#5A3040] rounded px-3 py-2 text-[#F7EFE6]" />
+                  <button type="submit" className="px-4 py-2 rounded bg-[#7B1E32] border border-[#E2C285] text-white font-semibold">+ Add</button>
+                </form>
+                <div className="space-y-2 font-sans text-xs">
+                  {(state.todos || []).map((t) => (
+                    <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg bg-[#0D080B] border border-[#5A3040]/70">
+                      <label className="flex items-center gap-2.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={!!t.done}
+                          onChange={() => setState((p) => ({ ...p, todos: (p.todos || []).map((x) => x.id === t.id ? { ...x, done: !x.done } : x) }))}
+                          className="accent-[#C84B66] w-4 h-4"
+                        />
+                        <span className="px-2 py-0.5 rounded bg-[#2B111C] text-[#E2C285] text-[10px] uppercase">{t.area}</span>
+                        <span className={t.done ? 'line-through opacity-50' : ''}>{t.text}</span>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </main>
 
-
-          {/* Floating Bottom Swipe / Page Navigation Bar */}
-          <div className="fixed bottom-3 left-3 right-12 z-30 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#140E1D]/90 border border-[#E2C285]/60 shadow-xl font-sans text-[11px] text-[#C8B6E2]">
-              <button
-                type="button"
-                onClick={goPrevPage}
-                disabled={currentIdx <= 0}
-                className="px-2 py-0.5 rounded-full hover:bg-[#2A1B36] disabled:opacity-30 text-[#E2C285]"
-              >
-                ‹ Prev
-              </button>
-              <span className="px-2 text-[#F7EFE6] font-cinzel text-[10px] tracking-wider uppercase">
-                {currentTab.icon} {currentTab.label} ({currentIdx + 1}/{orderedTabs.length})
-              </span>
-              <button
-                type="button"
-                onClick={goNextPage}
-                disabled={currentIdx >= orderedTabs.length - 1}
-                className="px-2 py-0.5 rounded-full hover:bg-[#2A1B36] disabled:opacity-30 text-[#E2C285]"
-              >
-                Next ›
-              </button>
+          <div className="fixed bottom-3 left-3 right-12 z-30 flex justify-center pointer-events-none">
+            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#140B11]/95 border border-[#E2C285]/60 font-sans text-xs text-[#E0A8B4]">
+              <button type="button" disabled={idx <= 0} onClick={() => setActiveTab(orderedTabs[idx - 1].id)} className="disabled:opacity-30 text-[#E2C285]">‹ Prev</button>
+              <span className="font-cinzel text-[10px] text-[#F7EFE6] uppercase">{current.icon} {current.label} ({idx + 1}/{orderedTabs.length})</span>
+              <button type="button" disabled={idx >= orderedTabs.length - 1} onClick={() => setActiveTab(orderedTabs[idx + 1].id)} className="disabled:opacity-30 text-[#E2C285]">Next ›</button>
             </div>
           </div>
 
-          {/* Smart Side Tabs (Fixed right edge, accessible on EVERY page for instant switching) */}
-          <aside className="fixed right-0 top-0 bottom-0 z-40 w-9 bg-[#120B1A]/95 border-l border-[#E2C285]/60 flex flex-col items-center py-2 overflow-y-auto gap-1 shadow-2xl">
-            {orderedTabs.map((t) => {
-              const active = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  title={t.label}
-                  onClick={() => setActiveTab(t.id)}
-                  className={`smart-side-tab w-full py-2 text-[9px] font-cinzel tracking-[0.12em] uppercase flex items-center justify-center gap-0.5 border-y border-transparent ${
-                    active
-                      ? 'bg-[#8A2844] text-[#FAF6FC] border-[#E2C285] font-semibold'
-                      : 'text-[#C8B6E2] hover:bg-[#2A1B36] hover:text-[#E2C285]'
-                  }`}
-                >
-                  <span>{t.icon}</span>
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
+          <aside className="fixed right-0 top-0 bottom-0 z-40 w-9 bg-[#11080D]/95 border-l border-[#E2C285]/60 flex flex-col items-center py-2 overflow-y-auto gap-1">
+            {orderedTabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`smart-side-tab w-full py-2 text-[9px] font-cinzel uppercase flex items-center justify-center ${
+                  activeTab === t.id ? 'bg-[#C84B66] text-white font-semibold' : 'text-[#E0A8B4] hover:bg-[#2B111C]'
+                }`}
+              >
+                {t.icon} {t.label}
+              </button>
+            ))}
           </aside>
         </div>
       );
@@ -1751,5 +403,15 @@
 
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
-</body>
-</html>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpjtOtY7W47wq7VNw3KlorvJGQrMJNEL8",
+      authDomain: "project-1b02b.firebaseapp.com",
+      projectId: "project-1b02b",
+      storageBucket: "project-1b02b.firebasestorage.app",
+      messagingSenderId: "718650874235",
+      appId: "1:7186508
